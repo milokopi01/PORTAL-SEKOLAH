@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base target="_top">
+  <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #eef4fb; }
+    .font-script { font-family: 'Dancing Script', cursive; }
+    .header-overlay {
+      background: linear-gradient(90deg, #fffdf0 0%, #fef9c3 34%, rgba(255,255,255,0.88) 54%, rgba(13,59,142,0.18) 100%);
+    }
+    .sidebar-bg {
+      background: linear-gradient(180deg, #0b3582 0%, #072154 100%);
+    }
+    .card-header-blue {
+      background: linear-gradient(90deg, #1045a1 0%, #1d5fd1 100%);
+    }
+    .hero-curve {
+      background: linear-gradient(112deg, #1045a1 0%, #1045a1 2.2%, #facc15 2.4%, #facc15 5.2%, #ffffff 5.4%, #f0f7ff 56%, rgba(255,255,255,0) 68%);
+    }
+    .tahniah-bg {
+      background: radial-gradient(circle at 25% 50%, #fef08a 0%, #dbeafe 60%, #eff6ff 100%);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER BANNER ==================== -->
+  <header class="relative w-full h-28 md:h-32 overflow-hidden border-b-2 border-yellow-400 bg-white">
+    <img id="hdrFullImg" src="" alt="Header Sekolah" class="hidden absolute inset-0 w-full h-full object-cover object-center z-0">
+
+    <div id="hdrStandardWrap" class="absolute inset-0">
+      <img id="hdrSchoolImg" src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80"
+           alt="Bangunan Sekolah" class="absolute right-0 top-0 h-full w-1/2 object-cover object-center">
+      <div class="header-overlay absolute inset-0"></div>
+    </div>
+
+    <div class="relative z-10 max-w-[1440px] mx-auto h-full px-4 flex items-center justify-between">
+      <div id="hdrLeftLogos" class="flex items-center gap-2.5 md:gap-3.5">
+        <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/95 shadow-md border-2 border-yellow-400 flex items-center justify-center p-1 overflow-hidden">
+          <img id="imgJata" src="" class="hidden w-full h-full object-contain" alt="Jata">
+          <i id="icoJata" class="fa-solid fa-shield-halved text-3xl text-[#0b2c6b]"></i>
+        </div>
+        <div class="h-12 w-[1.5px] bg-slate-400/50 hidden sm:block"></div>
+        <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/95 shadow-md border-2 border-blue-800 flex items-center justify-center p-1 overflow-hidden">
+          <img id="imgLogo" src="" class="hidden w-full h-full object-contain" alt="Logo Sekolah">
+          <i id="icoLogo" class="fa-solid fa-graduation-cap text-3xl text-yellow-500"></i>
+        </div>
+      </div>
+
+      <div id="hdrCenterTitle" class="text-center flex-1 px-2">
+        <div class="font-script text-2xl md:text-4xl text-[#0b2c6b] leading-none drop-shadow-sm">
+          Portal Pengurusan Digital
+        </div>
+        <h1 id="hdrNamaSekolah" class="text-xl md:text-3xl font-extrabold tracking-wide text-[#092459] uppercase leading-tight">
+          SMK SUNGAI BAYOR
+        </h1>
+      </div>
+
+      <button onclick="klikButangAdmin()" class="flex items-center gap-2.5 bg-[#0b2c6b]/95 text-white px-3.5 py-2 rounded-xl shadow-lg border border-blue-300/40 hover:bg-[#1045a1] transition shrink-0">
+        <div class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/20 flex items-center justify-center">
+          <i id="icoStatusAdmin" class="fa-solid fa-user text-sm"></i>
+        </div>
+        <div class="text-left leading-tight">
+          <div id="lblAdminSub" class="text-[10px] md:text-[11px] text-blue-200">Selamat Datang,</div>
+          <div class="text-xs font-bold flex items-center gap-1">
+            <span id="lblAdminTitle">Pentadbir</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </div>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <nav class="bg-[#0d3b8e] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1 md:gap-2 overflow-x-auto text-xs md:text-sm font-semibold">
+        <button onclick="bukaUnit('Utama')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#facc15] text-[#0b2c6b] font-bold shadow">
+          <i class="fa-solid fa-house"></i> Utama
+        </button>
+        <button onclick="bukaUnit('Pentadbiran')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+          <i class="fa-solid fa-gear"></i> Pentadbiran
+        </button>
+        <button onclick="bukaUnit('Kurikulum')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+          <i class="fa-solid fa-book-open"></i> Kurikulum
+        </button>
+        <button onclick="bukaUnit('HEM')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+          <i class="fa-solid fa-hand-holding-heart"></i> HEM
+        </button>
+        <button onclick="bukaUnit('Kokurikulum')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+          <i class="fa-solid fa-trophy"></i> Kokurikulum
+        </button>
+        <button onclick="bukaUnit('PPKI')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+          <i class="fa-solid fa-wheelchair"></i> PPKI
+        </button>
+        <button onclick="bukaModal('modalPelawat')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+          <i class="fa-solid fa-users"></i> Daftar Pelawat
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-56">
+        <input id="inputCarian" type="text" placeholder="Carian..." oninput="tapisCarian()"
+               class="w-full bg-white text-slate-800 text-xs md:text-sm rounded-full pl-4 pr-9 py-1.5 focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-inner">
+        <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== BADAN UTAMA ==================== -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar-bg text-white w-full lg:w-56 xl:w-60 shrink-0 p-4 flex flex-col justify-between">
+      <div>
+        <p id="txtSloganSidebar" class="text-center italic font-semibold text-sm text-blue-100 leading-snug mb-5 px-1">
+          "Bersama Membina Insan Cemerlang"
+        </p>
+
+        <div class="space-y-2.5 text-sm font-bold">
+          <button onclick="bukaUnit('Utama')" class="w-full flex items-center justify-between bg-[#facc15] text-[#0b2c6b] px-3 py-2.5 rounded-full shadow-md hover:brightness-105 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/85 flex items-center justify-center"><i class="fa-solid fa-house text-xs"></i></span> Utama</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+          <button onclick="bukaUnit('Pentadbiran')" class="w-full flex items-center justify-between bg-[#2563eb] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-gear text-xs"></i></span> Pentadbiran</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+          <button onclick="bukaUnit('Kurikulum')" class="w-full flex items-center justify-between bg-[#16a34a] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-book-open text-xs"></i></span> Kurikulum</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+          <button onclick="bukaUnit('HEM')" class="w-full flex items-center justify-between bg-[#f97316] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-heart text-xs"></i></span> HEM</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+          <button onclick="bukaUnit('Kokurikulum')" class="w-full flex items-center justify-between bg-[#7c3aed] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-trophy text-xs"></i></span> Kokurikulum</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+          <button onclick="bukaUnit('PPKI')" class="w-full flex items-center justify-between bg-[#0d9488] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-wheelchair text-xs"></i></span> PPKI</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+          <button onclick="bukaModal('modalPelawat')" class="w-full flex items-center justify-between bg-[#db2777] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-users text-xs"></i></span> Daftar Pelawat</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-4 border-t border-blue-400/20 text-center">
+        <i class="fa-solid fa-school text-4xl text-yellow-400/40 mb-1"></i>
+        <div id="sideNamaSekolah" class="font-script text-2xl text-white leading-none">SMK Sungai Bayor</div>
+        <div id="sideSubSlogan" class="text-[11px] text-blue-200 italic mt-0.5">Terus Melangkah Jaya</div>
+      </div>
+    </aside>
+
+    <!-- KANDUNGAN KANAN -->
+    <main class="flex-1 p-3 md:p-4 space-y-4">
+
+      <!-- BARIS 1: HERO BANNER + TARIKH HARI INI -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-8 relative rounded-2xl overflow-hidden shadow-md border border-blue-100 bg-white min-h-[168px] flex items-center">
+          <img id="heroSchoolImg" src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80"
+               class="absolute right-0 top-0 h-full w-3/5 object-cover" alt="Bangunan Sekolah">
+          <div class="hero-curve absolute inset-0"></div>
+          <div class="relative z-10 pl-8 pr-4 py-5 max-w-[68%]">
+            <div class="font-script text-2xl md:text-3xl text-[#1045a1] leading-none">Selamat Datang ke</div>
+            <h2 id="heroNamaSekolah" class="text-2xl md:text-3xl font-extrabold text-[#0b2c6b] tracking-tight mt-0.5">SMK SUNGAI BAYOR</h2>
+            <div id="heroMoto" class="inline-block mt-2 bg-gradient-to-r from-yellow-300 via-yellow-200 to-transparent px-3 py-1 rounded-l-md text-xs md:text-sm font-bold italic text-[#0b2c6b]">
+              Ilmu • Disiplin • Kecemerlangan
+            </div>
+          </div>
+          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow"></span>
+            <span class="w-2 h-2 rounded-full bg-white/80"></span>
+            <span class="w-2 h-2 rounded-full bg-white/80"></span>
+            <span class="w-2 h-2 rounded-full bg-white/80"></span>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col justify-between">
+          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between font-bold text-sm">
+            <span class="flex items-center gap-2"><i class="fa-regular fa-calendar-days"></i> Tarikh Hari Ini</span>
+            <i class="fa-solid fa-calendar-week opacity-80"></i>
+          </div>
+          <div class="grid grid-cols-2 divide-x divide-slate-200 py-4 px-2 text-center bg-white flex-1 items-center">
+            <div>
+              <div id="hariIniNama" class="text-xs font-bold text-slate-500">Hari Ini</div>
+              <div id="hariIniTarikh" class="text-lg font-extrabold text-[#0b2c6b]">--</div>
+            </div>
+            <div>
+              <div id="esokNama" class="text-xs font-bold text-slate-500">Esok</div>
+              <div id="esokTarikh" class="text-base font-extrabold text-[#0b2c6b]">--</div>
+              <div class="text-[11px] font-semibold text-blue-600">(Esok)</div>
+            </div>
+          </div>
+          <div id="txtKataHikmah" class="bg-[#fde047] text-[#0b2c6b] text-center py-2 px-3 text-xs font-bold italic">
+            “Usaha hari ini, kejayaan esok”
+          </div>
+        </div>
+      </div>
+
+      <!-- BARIS 2: PENGUMUMAN TERKINI + PAUTAN PANTAS -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-8 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn"></i> Pengumuman Terkini</span>
+            <button onclick="bukaModal('modalPengumuman')" class="bg-white/95 text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
+              Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
+          </div>
+          <div id="senaraiPengumuman" class="divide-y divide-slate-100 p-2">
+            <div class="p-4 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuatkan pengumuman...</div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+          <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-star text-yellow-300"></i> Pautan Pantas
+          </div>
+          <div id="gridPautanPantas" class="grid grid-cols-3 gap-2.5 p-3"></div>
+        </div>
+      </div>
+
+      <!-- BARIS 3: RETEN SEKOLAH + PENCAPAIAN + KALENDAR AKTIVITI -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-chart-simple"></i> Reten Sekolah</span>
+            <span id="badgeJumlahMurid" class="bg-blue-800/80 border border-blue-300/40 text-xs font-bold px-2.5 py-0.5 rounded-full">Jumlah: 0</span>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between">
+            <div>
+              <div id="txtTajukReten" class="text-center font-extrabold text-xs text-[#0b2c6b] mb-2">Reten Sebayu 2026</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-[11px] text-left border-collapse">
+                  <thead>
+                    <tr class="bg-blue-50 text-[#0b2c6b] border-y border-blue-100">
+                      <th class="py-1.5 px-1">Ting.</th>
+                      <th class="py-1.5 px-1">Kelas</th>
+                      <th class="py-1.5 px-1 text-center">LM</th>
+                      <th class="py-1.5 px-1 text-center">PM</th>
+                      <th class="py-1.5 px-1 text-center">LL</th>
+                      <th class="py-1.5 px-1 text-center">PL</th>
+                      <th class="py-1.5 px-1 text-center">P</th>
+                      <th class="py-1.5 px-1 text-center font-extrabold">Jumlah</th>
+                    </tr>
+                  </thead>
+                  <tbody id="jadualReten" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="mt-3">
+              <button onclick="bukaModal('modalReten')" class="bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow transition">
+                <i class="fa-solid fa-file-lines mr-1"></i> Laporan Lengkap <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+          <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-yellow-300"></i> Pencapaian
+          </div>
+          <div class="tahniah-bg p-4 flex-1 flex flex-col justify-center">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-14 h-14 rounded-full bg-yellow-400/20 border-2 border-yellow-400 flex items-center justify-center shrink-0 shadow">
+                <i class="fa-solid fa-trophy text-3xl text-yellow-500 drop-shadow"></i>
+              </div>
+              <div>
+                <div class="font-script text-3xl text-[#0b2c6b] leading-none">Tahniah!</div>
+                <div class="text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Atas kejayaan<br><span id="txtPencapaianSekolah">SMK Sungai Bayor</span></div>
+              </div>
+            </div>
+            <ul id="senaraiPencapaian" class="space-y-1.5 text-xs font-bold text-slate-700"></ul>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between">
+            <span class="font-bold text-sm flex items-center gap-2"><i class="fa-regular fa-calendar"></i> Kalendar Aktiviti</span>
+            <button onclick="bukaModal('modalKalendar')" class="bg-[#facc15] text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
+              Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
+          </div>
+          <div id="senaraiKalendar" class="divide-y divide-slate-100 p-2.5 flex-1">
+            <div class="p-4 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyegerak Google Calendar...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-[#0a2e73] text-white mt-auto border-t-2 border-yellow-400">
+    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-col md:flex-row items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-blue-100">
+        <span id="ftrNamaSekolah" class="font-bold text-white">SMK Sungai Bayor</span>
+        <span>|</span>
+        <span>Pendidikan Berkualiti, Insan Terdidik, Negara Sejahtera</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-blue-100">
+        <span><i class="fa-solid fa-phone mr-1 text-yellow-400"></i> <span id="ftrTel">05-8394123</span></span>
+        <span><i class="fa-solid fa-envelope mr-1 text-yellow-400"></i> <span id="ftrEmel">smksb@moe.edu.my</span></span>
+        <span><i class="fa-solid fa-globe mr-1 text-yellow-400"></i> <span id="ftrWeb">www.smksungaibayor.edu.my</span></span>
+        <span class="bg-white text-[#0a2e73] font-extrabold px-2.5 py-0.5 rounded-md tracking-tight">MALAYSIA MADANI</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL LOG MASUK MASTER ADMIN ==================== -->
+  <div id="modalLoginAdmin" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="card-header-blue text-white px-5 py-3.5 flex justify-between items-center font-bold">
+        <span><i class="fa-solid fa-shield-halved mr-2 text-yellow-300"></i> Log Masuk Master Admin</span>
+        <button onclick="tutupModal('modalLoginAdmin')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="prosesLoginAdmin(event)" class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Pengguna (Username)</label>
+          <input required id="loginUser" type="text" placeholder="admin" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-600 outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Kata Laluan (Password)</label>
+          <input required id="loginPass" type="password" placeholder="••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-600 outline-none">
+        </div>
+        <div id="loginError" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2 rounded-lg"></div>
+        <button id="btnLoginSubmit" type="submit" class="w-full bg-[#1045a1] hover:bg-[#0b2c6b] text-white font-bold py-2.5 rounded-xl shadow transition">
+          Log Masuk Panel Kawalan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PANEL KAWALAN MASTER ADMIN ==================== -->
+  <div id="modalAdminPanel" class="fixed inset-0 bg-black/65 hidden z-50 flex items-center justify-center p-2 md:p-4">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center">
+        <div class="font-bold flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-yellow-300"></i> Panel Kawalan Master Admin
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="logKeluarAdmin()" class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full">Log Keluar</button>
+          <button onclick="tutupModal('modalAdminPanel')" class="hover:text-yellow-300 px-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 border-b border-slate-200 px-3 py-2 flex flex-wrap gap-1.5 text-xs font-bold">
+        <button onclick="tukarTabAdmin('tabTetapan')" class="adm-tab bg-[#1045a1] text-white px-3 py-1.5 rounded-lg" data-tab="tabTetapan">1. Tetapan, Header & Kalendar</button>
+        <button onclick="tukarTabAdmin('tabPengumuman')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPengumuman">2. Pengumuman</button>
+        <button onclick="tukarTabAdmin('tabPautan')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPautan">3. Pautan Pantas</button>
+        <button onclick="tukarTabAdmin('tabReten')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabReten">4. Reten Sekolah</button>
+        <button onclick="tukarTabAdmin('tabPencapaian')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPencapaian">5. Pencapaian</button>
+        <button onclick="tukarTabAdmin('tabUnit')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabUnit">6. Menu Unit</button>
+        <button onclick="tukarTabAdmin('tabPelawat')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPelawat">7. Rekod Pelawat</button>
+      </div>
+
+      <div class="p-4 md:p-5 overflow-y-auto flex-1 text-xs md:text-sm space-y-5">
+        <div id="tabTetapan" class="adm-pane space-y-5">
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
+            <h3 class="font-extrabold text-[#0b2c6b] flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Muat Naik Header, Logo & Gambar Sekolah (Terus ke Google Drive)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-white p-3 rounded-lg border border-blue-100">
+                <label class="block font-bold text-slate-700 mb-1">1. Header Atas Sekolah</label>
+                <input type="file" accept="image/*" onchange="muatNaikGambar(this, 'URL_HEADER_SEKOLAH', 1400)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold hover:file:bg-blue-700">
+                <p class="text-[11px] text-slate-500 mt-1">Pilih Mod Header "Banner Penuh" di bawah jika anda muat naik banner rekaan lengkap.</p>
+              </div>
+              <div class="bg-white p-3 rounded-lg border border-blue-100">
+                <label class="block font-bold text-slate-700 mb-1">2. Gambar Bangunan (Banner Hero)</label>
+                <input type="file" accept="image/*" onchange="muatNaikGambar(this, 'URL_GAMBAR_HERO', 1200)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold hover:file:bg-blue-700">
+              </div>
+              <div class="bg-white p-3 rounded-lg border border-blue-100">
+                <label class="block font-bold text-slate-700 mb-1">3. Logo Sekolah (Lencana)</label>
+                <input type="file" accept="image/*" onchange="muatNaikGambar(this, 'URL_LOGO_SEKOLAH', 400)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-bold hover:file:bg-emerald-700">
+              </div>
+              <div class="bg-white p-3 rounded-lg border border-blue-100">
+                <label class="block font-bold text-slate-700 mb-1">4. Jata Negeri / KPM</label>
+                <input type="file" accept="image/*" onchange="muatNaikGambar(this, 'URL_JATA', 400)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-bold hover:file:bg-emerald-700">
+              </div>
+            </div>
+            <div id="statusUpload" class="hidden text-xs font-bold p-2 rounded-lg"></div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+            <h3 class="font-extrabold text-amber-900 flex items-center gap-2"><i class="fa-regular fa-calendar-check"></i> Sambungan Google Calendar Takwim Sekolah</h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="admCalId" type="text" placeholder="primary atau xxx@group.calendar.google.com" class="flex-1 border border-amber-300 rounded-lg px-3 py-2 bg-white">
+              <button type="button" onclick="ujiKalendar()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-lg shrink-0">Uji Sambungan Kalendar</button>
+            </div>
+            <div id="statusKalendarUji" class="text-xs font-semibold text-amber-900"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Mod Paparan Header Atas</label>
+              <select id="admModHeader" class="w-full border rounded-lg px-3 py-2">
+                <option value="standard">Standard (Jata + Logo + Tajuk + Gambar Kanan)</option>
+                <option value="penuh">Banner Penuh (Papar Gambar Header 100% Tanpa Teks Bertindih)</option>
+              </select>
+            </div>
+            <div><label class="block font-bold mb-1">Nama Sekolah</label><input id="admNamaSekolah" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-bold mb-1">Motto Banner Hero</label><input id="admMoto" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-bold mb-1">Slogan Atas Sidebar</label><input id="admSlogan" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-bold mb-1">Kata Hikmah (Bawah Tarikh)</label><input id="admHikmah" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-bold mb-1">Tajuk Reten Sekolah</label><input id="admTajukReten" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-bold mb-1">No. Telefon (Footer)</label><input id="admTel" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-bold mb-1">Emel Rasmi (Footer)</label><input id="admEmel" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+            <div class="md:col-span-2"><label class="block font-bold mb-1">Laman Web (Footer)</label><input id="admWeb" type="text" class="w-full border rounded-lg px-3 py-2"></div>
+          </div>
+          <button onclick="simpanTetapan()" class="bg-[#1045a1] hover:bg-[#0b2c6b] text-white font-bold px-6 py-2.5 rounded-xl shadow">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Semua Tetapan
+          </button>
+        </div>
+
+        <div id="tabPengumuman" class="adm-pane hidden space-y-4">
+          <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+            <div class="md:col-span-4"><label class="block font-bold mb-1">Tajuk Pengumuman</label><input id="inPTajuk" class="w-full border rounded-lg px-2.5 py-1.5"></div>
+            <div class="md:col-span-2"><label class="block font-bold mb-1">Tarikh</label><input id="inPTarikh" placeholder="04/12/2026" class="w-full border rounded-lg px-2.5 py-1.5"></div>
+            <div class="md:col-span-2">
+              <label class="block font-bold mb-1">Kategori</label>
+              <select id="inPKat" class="w-full border rounded-lg px-2 py-1.5">
+                <option value="penting">Penting (Merah)</option><option value="info">Info (Biru)</option>
+                <option value="koko">Koko (Hijau)</option><option value="akademik">Akademik (Ungu)</option>
+              </select>
+            </div>
+            <div class="md:col-span-2"><label class="block font-bold mb-1">Pautan (Pilihan)</label><input id="inPUrl" placeholder="https://..." class="w-full border rounded-lg px-2.5 py-1.5"></div>
+            <div class="md:col-span-2 flex items-center gap-2">
+              <label class="flex items-center gap-1 font-bold"><input id="inPBaru" type="checkbox" checked> Baru</label>
+              <button onclick="tambahPengumuman()" class="flex-1 bg-emerald-600 text-white font-bold py-1.5 px-3 rounded-lg">Tambah</button>
+            </div>
+          </div>
+          <div id="admListPengumuman" class="divide-y border rounded-xl overflow-hidden"></div>
+        </div>
+
+        <div id="tabPautan" class="adm-pane hidden space-y-4">
+          <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+            <div class="md:col-span-3"><label class="block font-bold mb-1">Tajuk Kad</label><input id="inLTajuk" class="w-full border rounded-lg px-2.5 py-1.5"></div>
+            <div class="md:col-span-2"><label class="block font-bold mb-1">Ikon FontAwesome</label><input id="inLIkon" value="fa-link" class="w-full border rounded-lg px-2.5 py-1.5"></div>
+            <div class="md:col-span-2">
+              <label class="block font-bold mb-1">Warna</label>
+              <select id="inLWarna" class="w-full border rounded-lg px-2 py-1.5">
+                <option value="blue">Biru</option><option value="green">Hijau</option><option value="amber">Kuning</option>
+                <option value="sky">Biru Muda</option><option value="purple">Ungu</option><option value="teal">Teal</option>
+              </select>
+            </div>
+            <div class="md:col-span-3"><label class="block font-bold mb-1">Pautan URL</label><input id="inLUrl" placeholder="https://..." class="w-full border rounded-lg px-2.5 py-1.5"></div>
+            <div class="md:col-span-2"><button onclick="tambahPautan()" class="w-full bg-emerald-600 text-white font-bold py-1.5 rounded-lg">Tambah</button></div>
+          </div>
+          <div id="admListPautan" class="divide-y border rounded-xl overflow-hidden"></div>
+        </div>
+
+        <div id="tabReten" class="adm-pane hidden space-y-4">
+          <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-2 md:grid-cols-9 gap-2 items-end">
+            <div><label class="block font-bold mb-1">Ting.</label><input id="inRTing" placeholder="T3" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><label class="block font-bold mb-1">Kelas</label><input id="inRKelas" placeholder="3 KAA" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><label class="block font-bold mb-1">LM</label><input id="inRLM" type="number" value="0" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><label class="block font-bold mb-1">PM</label><input id="inRPM" type="number" value="0" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><label class="block font-bold mb-1">LL</label><input id="inRLL" type="number" value="0" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><label class="block font-bold mb-1">PL</label><input id="inRPL" type="number" value="0" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><label class="block font-bold mb-1">P</label><input id="inRP" type="number" value="0" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><label class="block font-bold mb-1">Jumlah</label><input id="inRJum" type="number" value="0" class="w-full border rounded-lg px-2 py-1.5"></div>
+            <div><button onclick="tambahReten()" class="w-full bg-emerald-600 text-white font-bold py-1.5 rounded-lg">Tambah</button></div>
+          </div>
+          <div id="admListReten" class="divide-y border rounded-xl overflow-hidden"></div>
+        </div>
+
+        <div id="tabPencapaian" class="adm-pane hidden space-y-4">
+          <div class="flex gap-2">
+            <input id="inCapai" type="text" placeholder="Contoh: Johan Inovasi Kebangsaan 2026" class="flex-1 border rounded-lg px-3 py-2">
+            <button onclick="tambahPencapaian()" class="bg-emerald-600 text-white font-bold px-5 rounded-lg">Tambah</button>
+          </div>
+          <div id="admListPencapaian" class="divide-y border rounded-xl overflow-hidden"></div>
+        </div>
+
+        <div id="tabUnit" class="adm-pane hidden space-y-3">
+          <p class="text-slate-600">Tetapkan pautan Google Drive / Sheets / Sites bagi setiap butang unit:</p>
+          <div id="admFormUnit" class="space-y-2.5"></div>
+          <button onclick="simpanMenuUnit()" class="bg-[#1045a1] text-white font-bold px-5 py-2 rounded-xl">Simpan Pautan Unit</button>
+        </div>
+
+        <div id="tabPelawat" class="adm-pane hidden">
+          <div id="admListPelawat" class="overflow-x-auto">Memuatkan rekod pelawat...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL UMUM ==================== -->
+  <div id="modalKalendar" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
+        <span><i class="fa-regular fa-calendar-days mr-2"></i> Takwim Sekolah Penuh (Google Calendar)</span>
+        <button onclick="tutupModal('modalKalendar')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="modalKalendarIsi" class="p-4 overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <div id="modalPelawat" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#db2777] text-white px-5 py-3 flex justify-between items-center font-bold">
+        <span><i class="fa-solid fa-users mr-2"></i> Buku Daftar Pelawat Digital</span>
+        <button onclick="tutupModal('modalPelawat')" class="hover:text-yellow-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="formPelawat" onsubmit="hantarPelawat(event)" class="p-5 space-y-3 text-sm">
+        <div><label class="block font-bold mb-1">Nama Penuh</label><input required id="pNama" class="w-full border rounded-lg px-3 py-2"></div>
+        <div><label class="block font-bold mb-1">Agensi / Sekolah / Waris</label><input required id="pAgensi" class="w-full border rounded-lg px-3 py-2"></div>
+        <div><label class="block font-bold mb-1">No. Telefon</label><input required id="pTel" class="w-full border rounded-lg px-3 py-2"></div>
+        <div><label class="block font-bold mb-1">Tujuan Lawatan</label><textarea required id="pTujuan" rows="2" class="w-full border rounded-lg px-3 py-2"></textarea></div>
+        <button id="btnHantarPelawat" type="submit" class="w-full bg-[#db2777] hover:bg-pink-700 text-white font-bold py-2.5 rounded-xl shadow">Rekod Kehadiran Pelawat</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalPengumuman" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
+        <span><i class="fa-solid fa-bullhorn mr-2"></i> Semua Pengumuman</span>
+        <button onclick="tutupModal('modalPengumuman')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="modalPengumumanIsi" class="p-4 overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <div id="modalReten" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
+        <span><i class="fa-solid fa-chart-simple mr-2"></i> Laporan Lengkap Reten Sekolah</span>
+        <button onclick="tutupModal('modalReten')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="modalRetenIsi" class="p-4 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    let DATA_GLOBAL = null;
+    let ADMIN_AUTH = null;
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Penghubung Dwi-Mod (Automatik kesan sama ada berjalan dalam Google Apps Script atau GitHub Pages)
+    function panggilAPI(action, payload = {}, auth = null) {
+      return new Promise((resolve, reject) => {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .handleApiCall(action, auth, payload);
+        } else {
+          if (!WEB_APP_URL || WEB_APP_URL.includes('TAMPAL_WEB_APP_URL')) {
+            return reject(new Error('Sila tampal pautan Web App URL Google Apps Script pada baris ke-5 fail index.html.'));
+          }
+          fetch(WEB_APP_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, auth, payload })
+          })
+          .then(res => res.json())
+          .then(resolve)
+          .catch(reject);
+        }
+      });
+    }
+
+    function paparTarikhSemasa() {
+      const hariBM = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+      const bulanBM = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+      const kini = new Date();
+      const esok = new Date();
+      esok.setDate(kini.getDate() + 1);
+      document.getElementById('hariIniNama').textContent = hariBM[kini.getDay()];
+      document.getElementById('hariIniTarikh').textContent = `${kini.getDate()} ${bulanBM[kini.getMonth()]} ${kini.getFullYear()}`;
+      document.getElementById('esokNama').textContent = hariBM[esok.getDay()];
+      document.getElementById('esokTarikh').textContent = `${esok.getDate()} ${bulanBM[esok.getMonth()]} ${esok.getFullYear()}`;
+    }
+
+    function muatDataDashboard() {
+      panggilAPI('getDashboardData')
+        .then(renderDashboard)
+        .catch(err => {
+          const msg = `<div class="p-3 text-xs text-red-600 font-semibold">${esc(err.message)}</div>`;
+          document.getElementById('senaraiPengumuman').innerHTML = msg;
+          document.getElementById('senaraiKalendar').innerHTML = msg;
+        });
+    }
+
+    window.onload = function () {
+      paparTarikhSemasa();
+      muatDataDashboard();
+    };
+
+    function renderDashboard(data) {
+      DATA_GLOBAL = data;
+      const t = data.tetapan || {};
+
+      if (t.NAMA_SEKOLAH) {
+        document.getElementById('hdrNamaSekolah').textContent = t.NAMA_SEKOLAH;
+        document.getElementById('heroNamaSekolah').textContent = t.NAMA_SEKOLAH;
+        document.getElementById('sideNamaSekolah').textContent = t.NAMA_SEKOLAH;
+        document.getElementById('ftrNamaSekolah').textContent = t.NAMA_SEKOLAH;
+        document.getElementById('txtPencapaianSekolah').textContent = t.NAMA_SEKOLAH;
+      }
+      if (t.MOTO_SEKOLAH) document.getElementById('heroMoto').textContent = t.MOTO_SEKOLAH;
+      if (t.SLOGAN_SIDEBAR) document.getElementById('txtSloganSidebar').textContent = `"${t.SLOGAN_SIDEBAR}"`;
+      if (t.SLOGAN_BAWAH_SIDEBAR) document.getElementById('sideSubSlogan').textContent = t.SLOGAN_BAWAH_SIDEBAR;
+      if (t.KATA_HIKMAH) document.getElementById('txtKataHikmah').textContent = `“${t.KATA_HIKMAH}”`;
+      if (t.TAJUK_RETEN) document.getElementById('txtTajukReten').textContent = t.TAJUK_RETEN;
+      if (t.TELEFON) document.getElementById('ftrTel').textContent = t.TELEFON;
+      if (t.EMEL) document.getElementById('ftrEmel').textContent = t.EMEL;
+      if (t.LAMAN_WEB) document.getElementById('ftrWeb').textContent = t.LAMAN_WEB;
+
+      const modPenuh = t.MOD_HEADER === 'penuh' && t.URL_HEADER_SEKOLAH;
+      document.getElementById('hdrFullImg').classList.toggle('hidden', !modPenuh);
+      document.getElementById('hdrStandardWrap').classList.toggle('hidden', modPenuh);
+      document.getElementById('hdrLeftLogos').classList.toggle('invisible', modPenuh);
+      document.getElementById('hdrCenterTitle').classList.toggle('invisible', modPenuh);
+
+      if (t.URL_HEADER_SEKOLAH) {
+        document.getElementById('hdrFullImg').src = t.URL_HEADER_SEKOLAH;
+        document.getElementById('hdrSchoolImg').src = t.URL_HEADER_SEKOLAH;
+      }
+      if (t.URL_GAMBAR_HERO) document.getElementById('heroSchoolImg').src = t.URL_GAMBAR_HERO;
+
+      if (t.URL_LOGO_SEKOLAH) {
+        document.getElementById('imgLogo').src = t.URL_LOGO_SEKOLAH;
+        document.getElementById('imgLogo').classList.remove('hidden');
+        document.getElementById('icoLogo').classList.add('hidden');
+      }
+      if (t.URL_JATA) {
+        document.getElementById('imgJata').src = t.URL_JATA;
+        document.getElementById('imgJata').classList.remove('hidden');
+        document.getElementById('icoJata').classList.add('hidden');
+      }
+
+      renderPengumuman(data.pengumuman || []);
+      renderPautan(data.pautanPantas || []);
+      renderReten(data.reten || [], data.jumlahMurid || 0);
+      renderPencapaian(data.pencapaian || []);
+      renderKalendar(data.aktiviti || { senarai: [] });
+      if (ADMIN_AUTH) isiBorangAdmin();
+    }
+
+    function renderPengumuman(list) {
+      const katStyle = {
+        penting: { bg: 'bg-red-500', ic: 'fa-file-lines' },
+        info: { bg: 'bg-blue-500', ic: 'fa-circle-info' },
+        koko: { bg: 'bg-emerald-500', ic: 'fa-award' },
+        akademik: { bg: 'bg-purple-500', ic: 'fa-book' }
+      };
+      const bina = (arr) => arr.map(item => {
+        const st = katStyle[item.kategori] || katStyle.info;
+        const href = item.pautan && item.pautan !== '#' ? `href="${esc(item.pautan)}" target="_blank"` : 'href="javascript:void(0)"';
+        return `
+          <a ${href} class="flex items-center justify-between gap-2 px-2.5 py-2 hover:bg-blue-50/70 rounded-lg transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full ${st.bg} text-white flex items-center justify-center shrink-0 text-[11px]">
+                <i class="fa-solid ${st.ic}"></i>
+              </span>
+              <span class="text-xs md:text-sm font-semibold text-slate-700 truncate">${esc(item.tajuk)}</span>
+              ${item.baru ? '<span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">Baru</span>' : ''}
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500 shrink-0">${esc(item.tarikh)}</span>
+          </a>`;
+      }).join('') || '<div class="p-4 text-center text-xs text-slate-400">Tiada pengumuman.</div>';
+
+      document.getElementById('senaraiPengumuman').innerHTML = bina(list.slice(0, 4));
+      document.getElementById('modalPengumumanIsi').innerHTML = bina(list);
+    }
+
+    function renderPautan(list) {
+      const tema = {
+        blue: 'bg-blue-100 text-blue-800 hover:bg-blue-200',
+        green: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200',
+        amber: 'bg-amber-100 text-amber-800 hover:bg-amber-200',
+        sky: 'bg-sky-100 text-sky-800 hover:bg-sky-200',
+        purple: 'bg-purple-100 text-purple-800 hover:bg-purple-200',
+        teal: 'bg-teal-100 text-teal-800 hover:bg-teal-200'
+      };
+      document.getElementById('gridPautanPantas').innerHTML = list.map(p => `
+        <a href="${esc(p.pautan)}" target="_blank" class="${tema[p.warna] || tema.blue} rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition shadow-sm min-h-[78px]">
+          <i class="fa-solid ${esc(p.ikon)} text-xl mb-1.5"></i>
+          <span class="text-[10px] font-bold leading-tight">${esc(p.tajuk)}</span>
+        </a>`).join('');
+    }
+
+    function renderReten(list, jumlah) {
+      document.getElementById('badgeJumlahMurid').textContent = `Jumlah: ${jumlah}`;
+      const bina = (arr) => arr.map((r, i) => `
+        <tr class="${i % 2 === 1 ? 'bg-slate-50' : ''}">
+          <td class="py-1.5 px-1 font-semibold">${i + 1}. ${esc(r.ting)}</td>
+          <td class="py-1.5 px-1 font-bold text-[#0b2c6b]">${esc(r.kelas)}</td>
+          <td class="py-1.5 px-1 text-center">${r.lm}</td>
+          <td class="py-1.5 px-1 text-center">${r.pm}</td>
+          <td class="py-1.5 px-1 text-center">${r.ll}</td>
+          <td class="py-1.5 px-1 text-center">${r.pl}</td>
+          <td class="py-1.5 px-1 text-center">${r.p}</td>
+          <td class="py-1.5 px-1 text-center font-extrabold text-[#1045a1]">${r.jumlah}</td>
+        </tr>`).join('');
+
+      document.getElementById('jadualReten').innerHTML = bina(list.slice(0, 4));
+      document.getElementById('modalRetenIsi').innerHTML = `
+        <table class="w-full text-xs text-left border-collapse">
+          <thead><tr class="bg-blue-100 text-[#0b2c6b]"><th class="p-2">Ting.</th><th class="p-2">Kelas</th><th class="p-2 text-center">LM</th><th class="p-2 text-center">PM</th><th class="p-2 text-center">LL</th><th class="p-2 text-center">PL</th><th class="p-2 text-center">P</th><th class="p-2 text-center">Jumlah</th></tr></thead>
+          <tbody class="divide-y divide-slate-200">${bina(list)}</tbody>
+        </table>`;
+    }
+
+    function renderPencapaian(list) {
+      document.getElementById('senaraiPencapaian').innerHTML = list.map(item => `
+        <li class="flex items-start gap-2">
+          <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+          <span>${esc(item.tajuk)}</span>
+        </li>`).join('');
+    }
+
+    function renderKalendar(obj) {
+      if (obj.ralat) {
+        document.getElementById('senaraiKalendar').innerHTML = `<div class="p-3 text-xs text-red-600 font-semibold">${esc(obj.ralat)}</div>`;
+        return;
+      }
+      const list = obj.senarai || [];
+      if (list.length === 0) {
+        const kosong = '<div class="p-4 text-center text-xs text-slate-400">Tiada acara dijadualkan dalam Google Calendar buat masa ini.</div>';
+        document.getElementById('senaraiKalendar').innerHTML = kosong;
+        document.getElementById('modalKalendarIsi').innerHTML = kosong;
+        return;
+      }
+      const bina = (arr) => arr.map(ev => `
+        <div class="flex items-center gap-3 py-2">
+          <div class="w-11 h-12 rounded-xl bg-[#fde047] text-[#0b2c6b] flex flex-col items-center justify-center shrink-0 shadow-sm border border-yellow-400">
+            <span class="text-base font-extrabold leading-none">${ev.hari}</span>
+            <span class="text-[10px] font-bold uppercase">${esc(ev.bulan)}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-[#0b2c6b] truncate" title="${esc(ev.tajuk)}">${esc(ev.tajuk)}</div>
+            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 mt-0.5">
+              <span><i class="fa-regular fa-clock text-blue-600 mr-1"></i>${esc(ev.masa)}</span>
+              <span class="truncate"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i>${esc(ev.lokasi)}</span>
+            </div>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('senaraiKalendar').innerHTML = bina(list.slice(0, 3));
+      document.getElementById('modalKalendarIsi').innerHTML = bina(list);
+    }
+
+    function tapisCarian() {
+      if (!DATA_GLOBAL) return;
+      const q = document.getElementById('inputCarian').value.toLowerCase().trim();
+      renderPengumuman(DATA_GLOBAL.pengumuman.filter(x => x.tajuk.toLowerCase().includes(q)));
+      renderPautan(DATA_GLOBAL.pautanPantas.filter(x => x.tajuk.toLowerCase().includes(q)));
+      if (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.senarai) {
+        renderKalendar({ ralat: null, senarai: DATA_GLOBAL.aktiviti.senarai.filter(x => x.tajuk.toLowerCase().includes(q) || x.lokasi.toLowerCase().includes(q)) });
+      }
+    }
+
+    function bukaUnit(nama) {
+      if (nama === 'Utama') {
+        document.getElementById('inputCarian').value = '';
+        tapisCarian();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const info = DATA_GLOBAL && DATA_GLOBAL.menuUnit ? DATA_GLOBAL.menuUnit[nama] : null;
+      if (info && info.pautan && info.pautan !== '#') {
+        window.open(info.pautan, '_blank');
+      } else {
+        alert(`Pautan bagi unit ${nama} belum ditetapkan. Log masuk Master Admin > Menu Unit untuk mengemas kini.`);
+      }
+    }
+
+    // ==================== KAWALAN MASTER ADMIN ====================
+    function klikButangAdmin() {
+      if (ADMIN_AUTH) {
+        isiBorangAdmin();
+        bukaModal('modalAdminPanel');
+      } else {
+        document.getElementById('loginError').classList.add('hidden');
+        bukaModal('modalLoginAdmin');
+      }
+    }
+
+    function prosesLoginAdmin(e) {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const btn = document.getElementById('btnLoginSubmit');
+      btn.disabled = true; btn.textContent = 'Mengesahkan...';
+
+      panggilAPI('loginMasterAdmin', { user, pass }).then(res => {
+        btn.disabled = false; btn.textContent = 'Log Masuk Panel Kawalan';
+        if (res.ok) {
+          ADMIN_AUTH = { user, pass };
+          document.getElementById('lblAdminSub').textContent = 'Mod Master Admin';
+          document.getElementById('lblAdminTitle').textContent = 'Panel Kawalan';
+          document.getElementById('icoStatusAdmin').className = 'fa-solid fa-crown text-yellow-300 text-sm';
+          tutupModal('modalLoginAdmin');
+          isiBorangAdmin();
+          bukaModal('modalAdminPanel');
+        } else {
+          const err = document.getElementById('loginError');
+          err.textContent = res.mesej;
+          err.classList.remove('hidden');
+        }
+      }).catch(err => {
+        btn.disabled = false; btn.textContent = 'Log Masuk Panel Kawalan';
+        alert(err.message);
+      });
+    }
+
+    function logKeluarAdmin() {
+      ADMIN_AUTH = null;
+      document.getElementById('lblAdminSub').textContent = 'Selamat Datang,';
+      document.getElementById('lblAdminTitle').textContent = 'Pentadbir';
+      document.getElementById('icoStatusAdmin').className = 'fa-solid fa-user text-sm';
+      document.getElementById('loginPass').value = '';
+      tutupModal('modalAdminPanel');
+    }
+
+    function tukarTabAdmin(tabId) {
+      document.querySelectorAll('.adm-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.adm-tab').forEach(b => {
+        const aktif = b.dataset.tab === tabId;
+        b.className = aktif ? 'adm-tab bg-[#1045a1] text-white px-3 py-1.5 rounded-lg' : 'adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border';
+      });
+      if (tabId === 'tabPelawat') muatPelawatAdmin();
+    }
+
+    function isiBorangAdmin() {
+      if (!DATA_GLOBAL) return;
+      const t = DATA_GLOBAL.tetapan || {};
+      document.getElementById('admCalId').value = t.CALENDAR_ID || 'primary';
+      document.getElementById('admModHeader').value = t.MOD_HEADER || 'standard';
+      document.getElementById('admNamaSekolah').value = t.NAMA_SEKOLAH || '';
+      document.getElementById('admMoto').value = t.MOTO_SEKOLAH || '';
+      document.getElementById('admSlogan').value = t.SLOGAN_SIDEBAR || '';
+      document.getElementById('admHikmah').value = t.KATA_HIKMAH || '';
+      document.getElementById('admTajukReten').value = t.TAJUK_RETEN || '';
+      document.getElementById('admTel').value = t.TELEFON || '';
+      document.getElementById('admEmel').value = t.EMEL || '';
+      document.getElementById('admWeb').value = t.LAMAN_WEB || '';
+
+      document.getElementById('admListPengumuman').innerHTML = (DATA_GLOBAL.pengumuman || []).map(x => `
+        <div class="p-2.5 flex justify-between items-center bg-white">
+          <div><span class="font-bold">${esc(x.tajuk)}</span> <span class="text-slate-500">(${esc(x.tarikh)})</span></div>
+          <button onclick="padamRekod('Pengumuman', ${x.row})" class="text-red-600 font-bold hover:underline">Padam</button>
+        </div>`).join('');
+
+      document.getElementById('admListPautan').innerHTML = (DATA_GLOBAL.pautanPantas || []).map(x => `
+        <div class="p-2.5 flex justify-between items-center bg-white">
+          <div><i class="fa-solid ${esc(x.ikon)} mr-1"></i> <span class="font-bold">${esc(x.tajuk)}</span> <span class="text-slate-400">${esc(x.pautan)}</span></div>
+          <button onclick="padamRekod('Pautan_Pantas', ${x.row})" class="text-red-600 font-bold hover:underline">Padam</button>
+        </div>`).join('');
+
+      document.getElementById('admListReten').innerHTML = (DATA_GLOBAL.reten || []).map(x => `
+        <div class="p-2.5 flex justify-between items-center bg-white">
+          <div><span class="font-bold">${esc(x.ting)} - ${esc(x.kelas)}</span> | Jumlah: <b>${x.jumlah}</b></div>
+          <button onclick="padamRekod('Reten_Sekolah', ${x.row})" class="text-red-600 font-bold hover:underline">Padam</button>
+        </div>`).join('');
+
+      document.getElementById('admListPencapaian').innerHTML = (DATA_GLOBAL.pencapaian || []).map(x => `
+        <div class="p-2.5 flex justify-between items-center bg-white">
+          <span class="font-bold">${esc(x.tajuk)}</span>
+          <button onclick="padamRekod('Pencapaian', ${x.row})" class="text-red-600 font-bold hover:underline">Padam</button>
+        </div>`).join('');
+
+      const senaraiUnit = ['Pentadbiran', 'Kurikulum', 'HEM', 'Kokurikulum', 'PPKI'];
+      document.getElementById('admFormUnit').innerHTML = senaraiUnit.map(u => {
+        const cur = (DATA_GLOBAL.menuUnit && DATA_GLOBAL.menuUnit[u]) || { pautan: '', penerangan: '' };
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-lg border">
+            <div class="md:col-span-2 font-bold text-[#0b2c6b]">${u}</div>
+            <div class="md:col-span-6"><input data-unit="${u}" class="unit-url w-full border rounded px-2.5 py-1.5 bg-white" value="${esc(cur.pautan)}" placeholder="https://drive.google.com/..."></div>
+            <div class="md:col-span-4"><input data-unit="${u}" class="unit-desc w-full border rounded px-2.5 py-1.5 bg-white" value="${esc(cur.penerangan)}" placeholder="Catatan ringkas"></div>
+          </div>`;
+      }).join('');
+    }
+
+    function muatNaikGambar(input, kunci, maxW) {
+      const file = input.files[0];
+      if (!file) return;
+      const st = document.getElementById('statusUpload');
+      st.className = 'text-xs font-bold p-2 rounded-lg bg-blue-100 text-blue-800';
+      st.textContent = 'Sedang memproses & memuat naik gambar ke Google Drive...';
+      st.classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          const base64 = canvas.toDataURL(mime, 0.85).split(',')[1];
+
+          panggilAPI('uploadGambarKeDrive', { base64, namaFail: file.name, mime, kunci }, ADMIN_AUTH).then(res => {
+            st.className = res.ok ? 'text-xs font-bold p-2 rounded-lg bg-emerald-100 text-emerald-800' : 'text-xs font-bold p-2 rounded-lg bg-red-100 text-red-700';
+            st.textContent = res.mesej;
+            if (res.ok) muatDataDashboard();
+          }).catch(err => {
+            st.className = 'text-xs font-bold p-2 rounded-lg bg-red-100 text-red-700';
+            st.textContent = err.message;
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function ujiKalendar() {
+      const calId = document.getElementById('admCalId').value.trim();
+      const box = document.getElementById('statusKalendarUji');
+      box.textContent = 'Sedang menguji sambungan Google Calendar...';
+      panggilAPI('ujiSambunganKalendar', { calId }, ADMIN_AUTH).then(res => {
+        box.textContent = (res.ok ? '✅ ' : '❌ ') + res.mesej;
+      });
+    }
+
+    function simpanTetapan() {
+      const payload = {
+        CALENDAR_ID: document.getElementById('admCalId').value.trim() || 'primary',
+        MOD_HEADER: document.getElementById('admModHeader').value,
+        NAMA_SEKOLAH: document.getElementById('admNamaSekolah').value.trim(),
+        MOTO_SEKOLAH: document.getElementById('admMoto').value.trim(),
+        SLOGAN_SIDEBAR: document.getElementById('admSlogan').value.trim(),
+        KATA_HIKMAH: document.getElementById('admHikmah').value.trim(),
+        TAJUK_RETEN: document.getElementById('admTajukReten').value.trim(),
+        TELEFON: document.getElementById('admTel').value.trim(),
+        EMEL: document.getElementById('admEmel').value.trim(),
+        LAMAN_WEB: document.getElementById('admWeb').value.trim()
+      };
+      panggilAPI('simpanTetapanAdmin', payload, ADMIN_AUTH).then(res => {
+        alert(res.mesej);
+        muatDataDashboard();
+      });
+    }
+
+    function tambahPengumuman() {
+      const item = {
+        tajuk: document.getElementById('inPTajuk').value.trim(),
+        tarikh: document.getElementById('inPTarikh').value.trim(),
+        kategori: document.getElementById('inPKat').value,
+        pautan: document.getElementById('inPUrl').value.trim() || '#',
+        baru: document.getElementById('inPBaru').checked
+      };
+      if (!item.tajuk) return alert('Sila masukkan tajuk pengumuman.');
+      panggilAPI('tambahPengumumanAdmin', item, ADMIN_AUTH).then(() => {
+        document.getElementById('inPTajuk').value = '';
+        muatDataDashboard();
+      });
+    }
+
+    function tambahPautan() {
+      const item = {
+        tajuk: document.getElementById('inLTajuk').value.trim(),
+        ikon: document.getElementById('inLIkon').value.trim(),
+        warna: document.getElementById('inLWarna').value,
+        pautan: document.getElementById('inLUrl').value.trim() || '#'
+      };
+      if (!item.tajuk) return alert('Sila masukkan tajuk pautan.');
+      panggilAPI('tambahPautanAdmin', item, ADMIN_AUTH).then(() => {
+        document.getElementById('inLTajuk').value = '';
+        muatDataDashboard();
+      });
+    }
+
+    function tambahReten() {
+      const item = {
+        ting: document.getElementById('inRTing').value.trim(),
+        kelas: document.getElementById('inRKelas').value.trim(),
+        lm: document.getElementById('inRLM').value, pm: document.getElementById('inRPM').value,
+        ll: document.getElementById('inRLL').value, pl: document.getElementById('inRPL').value,
+        p: document.getElementById('inRP').value, jumlah: document.getElementById('inRJum').value
+      };
+      if (!item.kelas) return alert('Sila masukkan nama kelas.');
+      panggilAPI('tambahRetenAdmin', item, ADMIN_AUTH).then(() => {
+        document.getElementById('inRKelas').value = '';
+        muatDataDashboard();
+      });
+    }
+
+    function tambahPencapaian() {
+      const tajuk = document.getElementById('inCapai').value.trim();
+      if (!tajuk) return;
+      panggilAPI('tambahPencapaianAdmin', { tajuk }, ADMIN_AUTH).then(() => {
+        document.getElementById('inCapai').value = '';
+        muatDataDashboard();
+      });
+    }
+
+    function simpanMenuUnit() {
+      const urls = document.querySelectorAll('.unit-url');
+      const descs = document.querySelectorAll('.unit-desc');
+      const unitList = Array.from(urls).map((el, i) => ({ unit: el.dataset.unit, pautan: el.value.trim(), penerangan: descs[i].value.trim() }));
+      panggilAPI('simpanMenuUnitAdmin', { unitList }, ADMIN_AUTH).then(res => {
+        alert(res.mesej);
+        muatDataDashboard();
+      });
+    }
+
+    function padamRekod(tab, row) {
+      if (!confirm('Pasti mahu padam rekod ini?')) return;
+      panggilAPI('padamBarisAdmin', { tab, row }, ADMIN_AUTH).then(() => muatDataDashboard());
+    }
+
+    function muatPelawatAdmin() {
+      panggilAPI('dapatkanSenaraiPelawatAdmin', {}, ADMIN_AUTH).then(res => {
+        const list = res.senarai || [];
+        if (!list.length) {
+          document.getElementById('admListPelawat').innerHTML = '<p class="text-slate-400">Belum ada pelawat mendaftar.</p>';
+          return;
+        }
+        document.getElementById('admListPelawat').innerHTML = `
+          <table class="w-full text-xs border-collapse">
+            <thead><tr class="bg-slate-100 text-left"><th class="p-2 border">Masa</th><th class="p-2 border">Nama</th><th class="p-2 border">Agensi</th><th class="p-2 border">Telefon</th><th class="p-2 border">Tujuan</th></tr></thead>
+            <tbody>${list.map(r => `<tr><td class="p-2 border">${esc(r.masa)}</td><td class="p-2 border font-bold">${esc(r.nama)}</td><td class="p-2 border">${esc(r.agensi)}</td><td class="p-2 border">${esc(r.telefon)}</td><td class="p-2 border">${esc(r.tujuan)}</td></tr>`).join('')}</tbody>
+          </table>`;
+      });
+    }
+
+    function hantarPelawat(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnHantarPelawat');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      const payload = {
+        nama: document.getElementById('pNama').value,
+        agensi: document.getElementById('pAgensi').value,
+        telefon: document.getElementById('pTel').value,
+        tujuan: document.getElementById('pTujuan').value
+      };
+      panggilAPI('simpanPelawat', payload).then(res => {
+        alert(res.mesej);
+        document.getElementById('formPelawat').reset();
+        btn.disabled = false; btn.textContent = 'Rekod Kehadiran Pelawat';
+        tutupModal('modalPelawat');
+      }).catch(err => {
+        btn.disabled = false; btn.textContent = 'Rekod Kehadiran Pelawat';
+        alert(err.message);
+      });
+    }
+
+    function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
+  </script>
+</body>
+</html>
