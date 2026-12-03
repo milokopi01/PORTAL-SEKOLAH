@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz5LvVMLV3dSrRNfwUZZ_2tX1pVfPAkyzoFmgHxgQJPAtVS515KGrfhoWSdbcj6DbtpMg/exec";</script>
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
@@ -31,6 +31,7 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
     .unit-active-ring { box-shadow: 0 0 0 3px #facc15, 0 8px 18px rgba(0,0,0,0.22); transform: translateX(3px); }
+    .drop-active { border: 2px dashed #2563eb !important; background-color: #eff6ff !important; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen w-full flex flex-col">
@@ -175,7 +176,7 @@
       </div>
     </aside>
 
-    <!-- KANDUNGAN KANAN (AUTO-FIT PENUH MENGIKUT SAIZ SKRIN) -->
+    <!-- KANDUNGAN KANAN -->
     <main class="flex-1 w-full p-3 md:p-4 2xl:p-5 flex flex-col min-w-0">
 
       <!-- ==================== PAPARAN 1: DASHBOARD UTAMA ==================== -->
@@ -314,8 +315,11 @@
         </div>
       </div>
 
-      <!-- ==================== PAPARAN 2: PENEROKA SUBFOLDER GOOGLE DRIVE UNIT ==================== -->
-      <div id="paparanDriveUnit" class="hidden flex-1 flex flex-col bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+      <!-- ==================== PAPARAN 2: PENGURUS FAIL GOOGLE DRIVE PRO ==================== -->
+      <div id="paparanDriveUnit" class="hidden flex-1 flex flex-col bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden"
+           ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropFiles(event)">
+
+        <!-- BAR ATAS FOLDER UNIT (DENGAN BUTANG FOLDER BARU & UPLOAD SEMUA FAIL) -->
         <div id="driveHeaderBar" class="card-header-blue text-white px-4 md:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-3">
             <button onclick="bukaUnit('Utama')" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold transition">
@@ -326,39 +330,93 @@
                 <i class="fa-brands fa-google-drive text-yellow-300"></i>
                 <span id="driveUnitTajuk">Folder Unit</span>
               </div>
-              <div id="driveUnitDesc" class="text-[11px] text-blue-100">Subfolder rasmi Google Drive sekolah</div>
+              <div id="driveUnitDesc" class="text-[11px] text-blue-100">Pengurus Fail Google Drive Sekolah</div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <div id="driveAdminTools" class="hidden flex items-center gap-1.5">
-              <button onclick="ciptaSubfolderBaru()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow transition">
-                <i class="fa-solid fa-folder-plus mr-1"></i> Subfolder Baharu
-              </button>
-              <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-[#0b2c6b] text-xs font-bold px-3 py-1.5 rounded-lg shadow transition">
-                <i class="fa-solid fa-upload mr-1"></i> Muat Naik Fail
-                <input type="file" class="hidden" onchange="muatNaikFailUnit(this)">
-              </label>
-            </div>
-            <button onclick="segarSemulaFolderSemasa()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
-              <i class="fa-solid fa-rotate mr-1"></i> Muat Semula
+            <!-- BUTANG CIPTA FOLDER BAHARU -->
+            <button onclick="bukaModalCiptaFolder()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-folder-plus"></i> Folder Baharu
             </button>
-            <a id="btnBukaDiDrive" href="#" target="_blank" class="bg-[#facc15] hover:bg-yellow-300 text-[#0b2c6b] text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow transition">
-              <i class="fa-solid fa-up-right-from-square mr-1"></i> Buka di Google Drive
+
+            <!-- BUTANG MUAT NAIK SEMUA JENIS FAIL (MULTI-FILE) -->
+            <label class="cursor-pointer bg-white hover:bg-yellow-50 text-[#0b2c6b] text-xs font-extrabold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-up text-blue-600"></i> Muat Naik Fail
+              <input id="inputUploadBanyak" type="file" multiple class="hidden" onchange="muatNaikBanyakFail(this.files)">
+            </label>
+
+            <button onclick="segarSemulaFolderSemasa()" title="Muat Semula" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+            <a id="btnBukaDiDrive" href="#" target="_blank" class="bg-[#facc15] hover:bg-yellow-300 text-[#0b2c6b] text-xs font-extrabold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-up-right-from-square"></i> Google Drive
             </a>
           </div>
         </div>
 
-        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
-          <div id="driveBreadcrumbs" class="flex flex-wrap items-center gap-1.5"></div>
-          <span id="driveStatCount" class="text-[11px] text-slate-500 shrink-0"></span>
+        <!-- BAR ALAT CANGGIH: BREADCRUMB + TAPIS JENIS + SUSUN + SUIS LIST/THUMBNAIL -->
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0">
+          <!-- Breadcrumb -->
+          <div id="driveBreadcrumbs" class="flex flex-wrap items-center gap-1.5 font-bold text-slate-600"></div>
+
+          <!-- Kawalan Tapis, Susun & Paparan List/Thumbnail -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="driveFilterKat" onchange="terapTapisSusun()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="semua">Semua Jenis Fail</option>
+              <option value="pdf">PDF</option>
+              <option value="dokumen">Dokumen (Word/Docs)</option>
+              <option value="excel">Hamparan (Excel/Sheets)</option>
+              <option value="slaid">Slaid (PPT/Slides)</option>
+              <option value="imej">Gambar / Imej</option>
+              <option value="video">Video &amp; Audio</option>
+              <option value="arkib">ZIP / Arkib</option>
+            </select>
+
+            <select id="driveSortBy" onchange="terapTapisSusun()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="nama_asc">Susun: Nama (A–Z)</option>
+              <option value="nama_desc">Susun: Nama (Z–A)</option>
+              <option value="tarikh_desc">Susun: Terkini</option>
+              <option value="saiz_desc">Susun: Saiz Terbesar</option>
+            </select>
+
+            <!-- SUIS PAPARAN THUMBNAIL / LIST -->
+            <div class="inline-flex bg-slate-200 p-0.5 rounded-lg border border-slate-300">
+              <button id="btnViewThumb" onclick="tukarModPaparan('thumbnail')" title="Paparan Thumbnail (Grid)" class="px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 transition">
+                <i class="fa-solid fa-grip"></i> Thumbnail
+              </button>
+              <button id="btnViewList" onclick="tukarModPaparan('list')" title="Paparan Senarai (List)" class="px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 transition">
+                <i class="fa-solid fa-list"></i> Senarai
+              </button>
+            </div>
+
+            <span id="driveStatCount" class="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">0 Subfolder • 0 Fail</span>
+          </div>
         </div>
 
-        <div id="driveContentArea" class="p-4 md:p-5 flex-1 overflow-y-auto space-y-5">
+        <!-- BAR KEMAJUAN MUAT NAIK (PROGRESS BAR) -->
+        <div id="uploadProgressBarWrap" class="hidden bg-blue-50 border-b border-blue-200 px-4 py-2.5 shrink-0">
+          <div class="flex items-center justify-between text-xs font-bold text-blue-900 mb-1">
+            <span id="uploadProgressText"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Memuat naik fail...</span>
+            <span id="uploadProgressPct">0%</span>
+          </div>
+          <div class="w-full bg-blue-200 rounded-full h-2 overflow-hidden">
+            <div id="uploadProgressFill" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- KANDUNGAN FOLDER & FAIL (SOKONG DRAG & DROP) -->
+        <div id="driveContentArea" class="p-4 md:p-5 flex-1 overflow-y-auto space-y-5 relative">
           <div class="py-12 text-center text-slate-400 text-sm">
             <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
-            <div>Membuka subfolder Google Drive...</div>
+            <div>Membuka folder Google Drive...</div>
           </div>
+        </div>
+
+        <!-- TIP DRAG & DROP BAWAH -->
+        <div class="bg-slate-50 border-t border-slate-200 px-4 py-1.5 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
+          <span><i class="fa-solid fa-hand-pointer text-blue-600 mr-1"></i> Tip: Anda boleh <b>seret &amp; lepas (Drag &amp; Drop)</b> sebarang jenis fail (PDF, Word, Excel, Gambar, Video, ZIP) terus ke kawasan ini untuk muat naik.</span>
+          <span class="hidden sm:inline font-semibold text-slate-600">Had terus: 25MB / fail</span>
         </div>
       </div>
 
@@ -381,6 +439,73 @@
       </div>
     </div>
   </footer>
+
+  <!-- ==================== MODAL: CIPTA FOLDER BAHARU ==================== -->
+  <div id="modalCiptaFolder" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="bg-emerald-600 text-white px-5 py-3 flex justify-between items-center font-bold">
+        <span><i class="fa-solid fa-folder-plus mr-2"></i> Cipta Folder Baharu</span>
+        <button onclick="tutupModal('modalCiptaFolder')" class="hover:text-yellow-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="prosesCiptaFolder(event)" class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Folder Baharu</label>
+          <input required id="inNamaFolderBaru" type="text" placeholder="Contoh: Minit Mesyuarat 2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="tutupModal('modalCiptaFolder')" class="px-4 py-2 rounded-lg border font-bold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button id="btnSubmitFolderBaru" type="submit" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow">Cipta Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRATONTON (PREVIEW) FAIL TERUS DALAM PORTAL ==================== -->
+  <div id="modalPreviewFail" class="fixed inset-0 bg-black/75 hidden z-50 flex items-center justify-center p-2 md:p-5">
+    <div class="bg-white rounded-2xl max-w-5xl w-full h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="card-header-blue text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-sm truncate flex items-center gap-2 max-w-[65%]">
+          <i class="fa-solid fa-eye text-yellow-300"></i>
+          <span id="previewTajuk" class="truncate">Pratonton Fail</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="previewBtnDownload" href="#" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+            <i class="fa-solid fa-download mr-1"></i> Muat Turun
+          </a>
+          <a id="previewBtnDrive" href="#" target="_blank" class="bg-[#facc15] hover:bg-yellow-300 text-[#0b2c6b] text-xs font-bold px-3 py-1.5 rounded-lg">
+            <i class="fa-solid fa-up-right-from-square mr-1"></i> Buka Penuh
+          </a>
+          <button onclick="tutupPreviewFail()" class="hover:text-yellow-300 px-1.5"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-900 relative">
+        <iframe id="previewIframe" src="" class="w-full h-full border-0" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PINDAH ITEM KE FOLDER LAIN ==================== -->
+  <div id="modalPindahItem" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
+        <span><i class="fa-solid fa-folder-tree mr-2 text-yellow-300"></i> Pindah Fail / Folder</span>
+        <button onclick="tutupModal('modalPindahItem')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="prosesPindahItem(event)" class="p-5 space-y-3.5 text-sm">
+        <div class="bg-blue-50 p-2.5 rounded-lg text-xs font-bold text-[#0b2c6b]">
+          Item dipilih: <span id="pindahNamaItem">-</span>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pilih Folder Destinasi</label>
+          <select id="selectDestFolder" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold outline-none focus:ring-2 focus:ring-blue-500"></select>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="tutupModal('modalPindahItem')" class="px-4 py-2 rounded-lg border font-bold text-slate-600">Batal</button>
+          <button id="btnSubmitPindah" type="submit" class="px-5 py-2 rounded-lg bg-[#1045a1] hover:bg-[#0b2c6b] text-white font-bold shadow">Pindah Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ==================== MODAL LOG MASUK MASTER ADMIN ==================== -->
   <div id="modalLoginAdmin" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4">
@@ -420,7 +545,7 @@
       </div>
 
       <div class="bg-slate-100 border-b border-slate-200 px-3 py-2 flex flex-wrap gap-1.5 text-xs font-bold">
-        <button onclick="tukarTabAdmin('tabTetapan')" class="adm-tab bg-[#1045a1] text-white px-3 py-1.5 rounded-lg" data-tab="tabTetapan">1. Kalendar, Header & Tetapan</button>
+        <button onclick="tukarTabAdmin('tabTetapan')" class="adm-tab bg-[#1045a1] text-white px-3 py-1.5 rounded-lg" data-tab="tabTetapan">1. Kalendar, Header &amp; Tetapan</button>
         <button onclick="tukarTabAdmin('tabUnit')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabUnit">2. Folder Drive Unit</button>
         <button onclick="tukarTabAdmin('tabPengumuman')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPengumuman">3. Pengumuman</button>
         <button onclick="tukarTabAdmin('tabPautan')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPautan">4. Pautan Pantas</button>
@@ -430,8 +555,6 @@
       </div>
 
       <div class="p-4 md:p-5 overflow-y-auto flex-1 text-xs md:text-sm space-y-5">
-
-        <!-- TAB 1: TUKAR CALENDAR ID, HEADER & TETAPAN -->
         <div id="tabTetapan" class="adm-pane space-y-5">
           <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -497,7 +620,6 @@
           </button>
         </div>
 
-        <!-- TAB 2: FOLDER GOOGLE DRIVE UNIT -->
         <div id="tabUnit" class="adm-pane hidden space-y-4">
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -512,7 +634,6 @@
           <button onclick="simpanMenuUnit()" class="bg-[#1045a1] hover:bg-[#0b2c6b] text-white font-bold px-5 py-2 rounded-xl shadow">Simpan Pautan Folder Unit</button>
         </div>
 
-        <!-- TAB 3: PENGUMUMAN -->
         <div id="tabPengumuman" class="adm-pane hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
             <div class="md:col-span-4"><label class="block font-bold mb-1">Tajuk Pengumuman</label><input id="inPTajuk" class="w-full border rounded-lg px-2.5 py-1.5"></div>
@@ -533,7 +654,6 @@
           <div id="admListPengumuman" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
-        <!-- TAB 4: PAUTAN PANTAS -->
         <div id="tabPautan" class="adm-pane hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
             <div class="md:col-span-3"><label class="block font-bold mb-1">Tajuk Kad</label><input id="inLTajuk" class="w-full border rounded-lg px-2.5 py-1.5"></div>
@@ -551,7 +671,6 @@
           <div id="admListPautan" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
-        <!-- TAB 5: RETEN SEKOLAH -->
         <div id="tabReten" class="adm-pane hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-2 md:grid-cols-9 gap-2 items-end">
             <div><label class="block font-bold mb-1">Ting.</label><input id="inRTing" placeholder="T3" class="w-full border rounded-lg px-2 py-1.5"></div>
@@ -567,7 +686,6 @@
           <div id="admListReten" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
-        <!-- TAB 6: PENCAPAIAN -->
         <div id="tabPencapaian" class="adm-pane hidden space-y-4">
           <div class="flex gap-2">
             <input id="inCapai" type="text" placeholder="Contoh: Johan Inovasi Kebangsaan 2026" class="flex-1 border rounded-lg px-3 py-2">
@@ -576,7 +694,6 @@
           <div id="admListPencapaian" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
-        <!-- TAB 7: REKOD PELAWAT -->
         <div id="tabPelawat" class="adm-pane hidden">
           <div id="admListPelawat" class="overflow-x-auto">Memuatkan rekod pelawat...</div>
         </div>
@@ -632,12 +749,15 @@
   </div>
 
   <script>
-    const CACHE_KEY = 'PORTAL_SMKSB_CACHE_V2';
+    const CACHE_KEY = 'PORTAL_SMKSB_CACHE_V3';
+    const VIEW_MODE_KEY = 'PORTAL_SMKSB_DRIVE_VIEW';
     let DATA_GLOBAL = null;
     let ADMIN_AUTH = null;
     let UNIT_SEMASA = 'Utama';
     let DRIVE_STACK = [];
     let DRIVE_DATA_SEMASA = null;
+    let DRIVE_VIEW_MODE = localStorage.getItem(VIEW_MODE_KEY) || 'thumbnail'; // 'thumbnail' | 'list'
+    let ITEM_PINDAH = null;
     const DRIVE_CACHE = {};
 
     const WARNA_UNIT = {
@@ -741,6 +861,7 @@
 
     window.onload = function () {
       paparTarikhSemasa();
+      kemasKiniButangView();
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) renderDashboard(JSON.parse(cached));
@@ -903,7 +1024,27 @@
       document.getElementById('modalKalendarIsi').innerHTML = bina(list);
     }
 
-    // ==================== PENEROKA SUBFOLDER GOOGLE DRIVE (AUTO BUKA) ====================
+    // ==================== PENGURUS FAIL GOOGLE DRIVE PRO ====================
+    function kemasKiniButangView() {
+      const bThumb = document.getElementById('btnViewThumb');
+      const bList = document.getElementById('btnViewList');
+      if (!bThumb || !bList) return;
+      const isThumb = DRIVE_VIEW_MODE === 'thumbnail';
+      bThumb.className = isThumb
+        ? 'px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 bg-white text-[#1045a1] shadow-sm'
+        : 'px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 text-slate-600 hover:text-slate-900';
+      bList.className = !isThumb
+        ? 'px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 bg-white text-[#1045a1] shadow-sm'
+        : 'px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 text-slate-600 hover:text-slate-900';
+    }
+
+    function tukarModPaparan(mod) {
+      DRIVE_VIEW_MODE = mod;
+      try { localStorage.setItem(VIEW_MODE_KEY, mod); } catch (e) {}
+      kemasKiniButangView();
+      if (DRIVE_DATA_SEMASA) terapTapisSusun();
+    }
+
     function kemasKiniHighlightMenu(nama) {
       document.querySelectorAll('.top-nav-btn').forEach(btn => {
         const aktif = btn.dataset.nav === nama;
@@ -920,6 +1061,7 @@
       UNIT_SEMASA = nama;
       kemasKiniHighlightMenu(nama);
       document.getElementById('inputCarian').value = '';
+      document.getElementById('driveFilterKat').value = 'semua';
 
       if (nama === 'Utama') {
         document.getElementById('paparanDriveUnit').classList.add('hidden');
@@ -933,14 +1075,13 @@
       document.getElementById('paparanDriveUnit').classList.remove('hidden');
       document.getElementById('driveHeaderBar').className = `${WARNA_UNIT[nama] || 'card-header-blue'} text-white px-4 md:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0`;
       document.getElementById('driveUnitTajuk').textContent = 'Folder Google Drive: ' + nama;
-      document.getElementById('driveUnitDesc').textContent = (info && info.penerangan) ? info.penerangan : 'Subfolder rasmi Google Drive sekolah';
-      document.getElementById('driveAdminTools').classList.toggle('hidden', !ADMIN_AUTH);
+      document.getElementById('driveUnitDesc').textContent = (info && info.penerangan) ? info.penerangan : 'Pengurus Fail Google Drive Sekolah';
 
       const fid = (info && info.folderId) ? info.folderId : (info && info.pautan ? info.pautan : '');
       if (!fid || fid === '#') {
         document.getElementById('driveContentArea').innerHTML = `
           <div class="py-10 text-center text-slate-500 text-sm">
-            Folder unit <b>${esc(nama)}</b> sedang dijana. Klik <b>Muat Semula</b> atau log masuk Master Admin &gt; Folder Drive Unit.
+            Folder unit <b>${esc(nama)}</b> sedang dijana. Klik <b>Muat Semula</b> sebentar lagi.
           </div>`;
         return;
       }
@@ -955,14 +1096,14 @@
 
       if (!paksaSegar && DRIVE_CACHE[folderId]) {
         DRIVE_DATA_SEMASA = DRIVE_CACHE[folderId];
-        renderIsiFolderDrive(DRIVE_DATA_SEMASA);
+        terapTapisSusun();
         return;
       }
 
       area.innerHTML = `
-        <div class="py-12 text-center text-slate-400 text-sm">
+        <div class="py-14 text-center text-slate-400 text-sm">
           <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
-          <div>Membuka subfolder Google Drive...</div>
+          <div>Membuka folder Google Drive...</div>
         </div>`;
 
       panggilAPI('bacaIsiFolderDrive', { folderId }).then(res => {
@@ -972,7 +1113,7 @@
         }
         DRIVE_CACHE[folderId] = res;
         DRIVE_DATA_SEMASA = res;
-        renderIsiFolderDrive(res);
+        terapTapisSusun();
       }).catch(err => {
         area.innerHTML = `<div class="p-6 text-center text-red-600 font-bold text-sm">Ralat sambungan Drive: ${esc(err.message)}</div>`;
       });
@@ -1010,39 +1151,84 @@
       }).join('');
     }
 
-    function ikonFailDrive(mime) {
+    function ikonFailDrive(mime, kat) {
+      const k = kat || '';
       const m = String(mime || '').toLowerCase();
-      if (m.includes('pdf')) return { ic: 'fa-file-pdf', col: 'text-red-500 bg-red-50' };
-      if (m.includes('spreadsheet') || m.includes('excel') || m.includes('sheet')) return { ic: 'fa-file-excel', col: 'text-emerald-600 bg-emerald-50' };
-      if (m.includes('document') || m.includes('word')) return { ic: 'fa-file-word', col: 'text-blue-600 bg-blue-50' };
-      if (m.includes('presentation') || m.includes('powerpoint')) return { ic: 'fa-file-powerpoint', col: 'text-orange-500 bg-orange-50' };
-      if (m.includes('image')) return { ic: 'fa-file-image', col: 'text-purple-600 bg-purple-50' };
-      if (m.includes('video')) return { ic: 'fa-file-video', col: 'text-pink-600 bg-pink-50' };
-      return { ic: 'fa-file-lines', col: 'text-slate-600 bg-slate-100' };
+      if (k === 'pdf' || m.includes('pdf')) return { ic: 'fa-file-pdf', col: 'text-red-500 bg-red-50', label: 'PDF' };
+      if (k === 'excel' || m.includes('spreadsheet') || m.includes('excel')) return { ic: 'fa-file-excel', col: 'text-emerald-600 bg-emerald-50', label: 'Excel / Sheets' };
+      if (k === 'dokumen' || m.includes('document') || m.includes('word')) return { ic: 'fa-file-word', col: 'text-blue-600 bg-blue-50', label: 'Dokumen' };
+      if (k === 'slaid' || m.includes('presentation')) return { ic: 'fa-file-powerpoint', col: 'text-orange-500 bg-orange-50', label: 'Slaid' };
+      if (k === 'imej' || m.includes('image')) return { ic: 'fa-file-image', col: 'text-purple-600 bg-purple-50', label: 'Imej' };
+      if (k === 'video' || m.includes('video')) return { ic: 'fa-file-video', col: 'text-pink-600 bg-pink-50', label: 'Video' };
+      if (k === 'audio' || m.includes('audio')) return { ic: 'fa-file-audio', col: 'text-indigo-600 bg-indigo-50', label: 'Audio' };
+      if (k === 'arkib' || m.includes('zip')) return { ic: 'fa-file-zipper', col: 'text-amber-700 bg-amber-50', label: 'Arkib ZIP' };
+      return { ic: 'fa-file-lines', col: 'text-slate-600 bg-slate-100', label: 'Fail' };
     }
 
-    function renderIsiFolderDrive(data, kataKunci = '') {
-      const area = document.getElementById('driveContentArea');
-      if (data.folder && data.folder.url) {
-        document.getElementById('btnBukaDiDrive').href = data.folder.url;
-      }
+    function terapTapisSusun() {
+      if (!DRIVE_DATA_SEMASA) return;
+      const q = document.getElementById('inputCarian').value.toLowerCase().trim();
+      const kat = document.getElementById('driveFilterKat').value;
+      const sortBy = document.getElementById('driveSortBy').value;
 
-      const q = kataKunci.toLowerCase().trim();
-      const folders = (data.folders || []).filter(f => f.nama.toLowerCase().includes(q));
-      const files = (data.files || []).filter(f => f.nama.toLowerCase().includes(q));
+      let folders = [...(DRIVE_DATA_SEMASA.folders || [])].filter(f => f.nama.toLowerCase().includes(q));
+      let files = [...(DRIVE_DATA_SEMASA.files || [])].filter(fl => {
+        const matchNama = fl.nama.toLowerCase().includes(q);
+        if (!matchNama) return false;
+        if (kat === 'semua') return true;
+        if (kat === 'video') return fl.kategori === 'video' || fl.kategori === 'audio';
+        return fl.kategori === kat;
+      });
+
+      const susun = (arr, isFile) => {
+        if (sortBy === 'nama_asc') arr.sort((a, b) => a.nama.localeCompare(b.nama));
+        else if (sortBy === 'nama_desc') arr.sort((a, b) => b.nama.localeCompare(a.nama));
+        else if (sortBy === 'tarikh_desc') arr.sort((a, b) => (b.updatedTs || 0) - (a.updatedTs || 0));
+        else if (sortBy === 'saiz_desc' && isFile) arr.sort((a, b) => (b.sizeBytes || 0) - (a.sizeBytes || 0));
+      };
+      susun(folders, false);
+      susun(files, true);
+
+      renderIsiFolderDrive(DRIVE_DATA_SEMASA.folder, folders, files);
+    }
+
+    function renderIsiFolderDrive(folderInfo, folders, files) {
+      const area = document.getElementById('driveContentArea');
+      if (folderInfo && folderInfo.url) {
+        document.getElementById('btnBukaDiDrive').href = folderInfo.url;
+      }
       document.getElementById('driveStatCount').textContent = `${folders.length} Subfolder • ${files.length} Fail`;
 
       if (!folders.length && !files.length) {
         area.innerHTML = `
-          <div class="py-14 text-center text-slate-400">
+          <div class="py-14 text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/60">
             <i class="fa-regular fa-folder-open text-5xl mb-3 text-slate-300"></i>
-            <div class="font-bold text-slate-600">Folder ini masih kosong</div>
-            <p class="text-xs mt-1">Muat naik fail atau cipta subfolder dalam Google Drive, dan ia akan terpapar secara automatik di sini.</p>
+            <div class="font-extrabold text-slate-600 text-base">Folder ini masih kosong</div>
+            <p class="text-xs mt-1 max-w-md mx-auto">Klik butang <b>Folder Baharu</b> atau <b>Muat Naik Fail</b> di atas — atau seret &amp; lepas terus mana-mana fail ke sini.</p>
+            <div class="mt-4 flex flex-wrap justify-center gap-2">
+              <button onclick="bukaModalCiptaFolder()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
+                <i class="fa-solid fa-folder-plus mr-1"></i> Cipta Folder Baharu
+              </button>
+              <label class="cursor-pointer bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
+                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Pilih Fail Untuk Muat Naik
+                <input type="file" multiple class="hidden" onchange="muatNaikBanyakFail(this.files)">
+              </label>
+            </div>
           </div>`;
         return;
       }
 
+      if (DRIVE_VIEW_MODE === 'list') {
+        renderModSenarai(area, folders, files);
+      } else {
+        renderModThumbnail(area, folders, files);
+      }
+    }
+
+    // MOD 1: PAPARAN THUMBNAIL (GRID BESAR DENGAN PRATONTON GAMBAR/DOKUMEN)
+    function renderModThumbnail(area, folders, files) {
       let html = '';
+
       if (folders.length) {
         html += `
           <div>
@@ -1051,16 +1237,23 @@
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
               ${folders.map(f => `
-                <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaSubfolder(this.dataset.id, this.dataset.nama)" class="group text-left bg-amber-50/70 hover:bg-amber-100/90 border border-amber-200 rounded-xl p-3.5 flex items-center gap-3 transition shadow-sm hover:shadow">
-                  <div class="w-11 h-11 rounded-xl bg-amber-400/25 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                    <i class="fa-solid fa-folder text-2xl"></i>
+                <div class="group bg-amber-50/75 hover:bg-amber-100/90 border border-amber-200 rounded-xl p-3 flex flex-col justify-between gap-2 transition shadow-sm hover:shadow">
+                  <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaSubfolder(this.dataset.id, this.dataset.nama)" class="flex items-center gap-3 text-left w-full">
+                    <div class="w-11 h-11 rounded-xl bg-amber-400/25 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                      <i class="fa-solid fa-folder text-2xl"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-extrabold text-xs md:text-sm text-[#0b2c6b] truncate" title="${esc(f.nama)}">${esc(f.nama)}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${esc(f.tarikh)}</div>
+                    </div>
+                  </button>
+                  <div class="flex items-center justify-end gap-1 pt-2 border-t border-amber-200/70 text-[11px]">
+                    <button data-url="${esc(f.url)}" onclick="salinPautan(this.dataset.url)" title="Salin Pautan" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-blue-700"><i class="fa-solid fa-link"></i></button>
+                    <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="tukarNamaItem(this.dataset.id, 'folder', this.dataset.nama)" title="Tukar Nama" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-amber-700"><i class="fa-solid fa-pen"></i></button>
+                    <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaModalPindah(this.dataset.id, 'folder', this.dataset.nama)" title="Pindah Folder" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-indigo-700"><i class="fa-solid fa-folder-tree"></i></button>
+                    <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="padamItem(this.dataset.id, 'folder', this.dataset.nama)" title="Padam ke Trash" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
                   </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="font-extrabold text-xs md:text-sm text-[#0b2c6b] truncate" title="${esc(f.nama)}">${esc(f.nama)}</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">Kemas kini: ${esc(f.tarikh)}</div>
-                  </div>
-                  <i class="fa-solid fa-chevron-right text-xs text-amber-600/70 group-hover:translate-x-0.5 transition"></i>
-                </button>`).join('')}
+                </div>`).join('')}
             </div>
           </div>`;
       }
@@ -1071,20 +1264,46 @@
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
               <i class="fa-solid fa-file text-blue-600"></i> Dokumen &amp; Fail (${files.length})
             </h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
               ${files.map(fl => {
-                const st = ikonFailDrive(fl.mime);
+                const st = ikonFailDrive(fl.mime, fl.kategori);
                 return `
-                  <a href="${esc(fl.url)}" target="_blank" class="group bg-white hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 rounded-xl p-3 flex items-center gap-3 transition shadow-sm">
-                    <div class="w-10 h-10 rounded-lg ${st.col} flex items-center justify-center shrink-0">
-                      <i class="fa-solid ${st.ic} text-lg"></i>
+                  <div class="group bg-white border border-slate-200 hover:border-blue-300 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition">
+                    <!-- KOTAK THUMBNAIL PRATONTON -->
+                    <div data-nama="${esc(fl.nama)}" data-preview="${esc(fl.previewUrl)}" data-download="${esc(fl.downloadUrl)}" data-url="${esc(fl.url)}"
+                         onclick="bukaPreviewFail(this.dataset.nama, this.dataset.preview, this.dataset.download, this.dataset.url)"
+                         class="relative h-36 bg-slate-100 flex items-center justify-center overflow-hidden cursor-pointer border-b border-slate-100">
+                      <img src="${esc(fl.thumbnailUrl)}" alt="${esc(fl.nama)}" loading="lazy"
+                           onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                           class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                      <div class="hidden w-16 h-16 rounded-2xl ${st.col} flex items-center justify-center">
+                        <i class="fa-solid ${st.ic} text-3xl"></i>
+                      </div>
+                      <span class="absolute top-2 left-2 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white/90 text-slate-700 shadow-sm">${st.label}</span>
+                      <div class="absolute inset-0 bg-[#0b2c6b]/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="bg-white text-[#0b2c6b] text-xs font-extrabold px-3 py-1.5 rounded-full shadow"><i class="fa-solid fa-eye mr-1"></i> Pratonton</span>
+                      </div>
                     </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="font-bold text-xs md:text-sm text-slate-800 group-hover:text-blue-700 truncate" title="${esc(fl.nama)}">${esc(fl.nama)}</div>
-                      <div class="text-[11px] text-slate-500 mt-0.5">${esc(fl.saiz)} • ${esc(fl.tarikh)}</div>
+
+                    <!-- MAKLUMAT & BAR TINDAKAN FAIL -->
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-xs md:text-sm text-slate-800 truncate" title="${esc(fl.nama)}">${esc(fl.nama)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${esc(fl.saiz)} • ${esc(fl.tarikh)}</div>
+                      </div>
+                      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                        <div class="flex items-center gap-1">
+                          <a href="${esc(fl.downloadUrl)}" target="_blank" title="Muat Turun" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100"><i class="fa-solid fa-download"></i></a>
+                          <button data-url="${esc(fl.url)}" onclick="salinPautan(this.dataset.url)" title="Salin Pautan" class="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100"><i class="fa-solid fa-link"></i></button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <button data-id="${esc(fl.id)}" data-nama="${esc(fl.nama)}" onclick="tukarNamaItem(this.dataset.id, 'file', this.dataset.nama)" title="Tukar Nama" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-amber-600"><i class="fa-solid fa-pen"></i></button>
+                          <button data-id="${esc(fl.id)}" data-nama="${esc(fl.nama)}" onclick="bukaModalPindah(this.dataset.id, 'file', this.dataset.nama)" title="Pindah" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-indigo-600"><i class="fa-solid fa-folder-tree"></i></button>
+                          <button data-id="${esc(fl.id)}" data-nama="${esc(fl.nama)}" onclick="padamItem(this.dataset.id, 'file', this.dataset.nama)" title="Padam ke Trash" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      </div>
                     </div>
-                    <i class="fa-solid fa-up-right-from-square text-[11px] text-slate-400 group-hover:text-blue-600"></i>
-                  </a>`;
+                  </div>`;
               }).join('')}
             </div>
           </div>`;
@@ -1092,49 +1311,280 @@
       area.innerHTML = html;
     }
 
-    function ciptaSubfolderBaru() {
-      if (!ADMIN_AUTH || !DRIVE_STACK.length) return;
-      const namaBaru = prompt('Masukkan nama subfolder baharu:');
-      if (!namaBaru || !namaBaru.trim()) return;
+    // MOD 2: PAPARAN SENARAI (LIST / JADUAL KEMAS)
+    function renderModSenarai(area, folders, files) {
+      const barisFolder = folders.map(f => `
+        <tr class="hover:bg-amber-50/70 transition">
+          <td class="py-2.5 px-3">
+            <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaSubfolder(this.dataset.id, this.dataset.nama)" class="flex items-center gap-2.5 text-left font-bold text-[#0b2c6b] hover:underline">
+              <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-folder"></i></span>
+              <span class="truncate max-w-xs md:max-w-md" title="${esc(f.nama)}">${esc(f.nama)}</span>
+            </button>
+          </td>
+          <td class="py-2.5 px-3 text-slate-500">Folder</td>
+          <td class="py-2.5 px-3 text-slate-500">—</td>
+          <td class="py-2.5 px-3 text-slate-500">${esc(f.tarikh)}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button data-url="${esc(f.url)}" onclick="salinPautan(this.dataset.url)" title="Salin Pautan" class="p-1.5 rounded-lg hover:bg-blue-100 text-blue-700"><i class="fa-solid fa-link"></i></button>
+            <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="tukarNamaItem(this.dataset.id, 'folder', this.dataset.nama)" title="Tukar Nama" class="p-1.5 rounded-lg hover:bg-amber-100 text-amber-700"><i class="fa-solid fa-pen"></i></button>
+            <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaModalPindah(this.dataset.id, 'folder', this.dataset.nama)" title="Pindah" class="p-1.5 rounded-lg hover:bg-indigo-100 text-indigo-700"><i class="fa-solid fa-folder-tree"></i></button>
+            <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="padamItem(this.dataset.id, 'folder', this.dataset.nama)" title="Padam" class="p-1.5 rounded-lg hover:bg-red-100 text-red-600"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('');
+
+      const barisFail = files.map(fl => {
+        const st = ikonFailDrive(fl.mime, fl.kategori);
+        return `
+        <tr class="hover:bg-blue-50/50 transition">
+          <td class="py-2.5 px-3">
+            <button data-nama="${esc(fl.nama)}" data-preview="${esc(fl.previewUrl)}" data-download="${esc(fl.downloadUrl)}" data-url="${esc(fl.url)}"
+                    onclick="bukaPreviewFail(this.dataset.nama, this.dataset.preview, this.dataset.download, this.dataset.url)"
+                    class="flex items-center gap-2.5 text-left font-bold text-slate-800 hover:text-blue-700">
+              <span class="w-8 h-8 rounded-lg ${st.col} flex items-center justify-center shrink-0"><i class="fa-solid ${st.ic}"></i></span>
+              <span class="truncate max-w-xs md:max-w-md" title="${esc(fl.nama)}">${esc(fl.nama)}</span>
+            </button>
+          </td>
+          <td class="py-2.5 px-3 text-slate-600 font-semibold">${st.label}</td>
+          <td class="py-2.5 px-3 text-slate-600">${esc(fl.saiz)}</td>
+          <td class="py-2.5 px-3 text-slate-500">${esc(fl.tarikh)}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button data-nama="${esc(fl.nama)}" data-preview="${esc(fl.previewUrl)}" data-download="${esc(fl.downloadUrl)}" data-url="${esc(fl.url)}"
+                    onclick="bukaPreviewFail(this.dataset.nama, this.dataset.preview, this.dataset.download, this.dataset.url)"
+                    title="Pratonton" class="p-1.5 rounded-lg hover:bg-blue-100 text-blue-700"><i class="fa-solid fa-eye"></i></button>
+            <a href="${esc(fl.downloadUrl)}" target="_blank" title="Muat Turun" class="inline-block p-1.5 rounded-lg hover:bg-emerald-100 text-emerald-700"><i class="fa-solid fa-download"></i></a>
+            <button data-url="${esc(fl.url)}" onclick="salinPautan(this.dataset.url)" title="Salin Pautan" class="p-1.5 rounded-lg hover:bg-sky-100 text-sky-700"><i class="fa-solid fa-link"></i></button>
+            <button data-id="${esc(fl.id)}" data-nama="${esc(fl.nama)}" onclick="tukarNamaItem(this.dataset.id, 'file', this.dataset.nama)" title="Tukar Nama" class="p-1.5 rounded-lg hover:bg-amber-100 text-amber-700"><i class="fa-solid fa-pen"></i></button>
+            <button data-id="${esc(fl.id)}" data-nama="${esc(fl.nama)}" onclick="bukaModalPindah(this.dataset.id, 'file', this.dataset.nama)" title="Pindah" class="p-1.5 rounded-lg hover:bg-indigo-100 text-indigo-700"><i class="fa-solid fa-folder-tree"></i></button>
+            <button data-id="${esc(fl.id)}" data-nama="${esc(fl.nama)}" onclick="padamItem(this.dataset.id, 'file', this.dataset.nama)" title="Padam" class="p-1.5 rounded-lg hover:bg-red-100 text-red-600"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      area.innerHTML = `
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs md:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-[#0b2c6b] border-b border-slate-200 text-xs uppercase">
+                <th class="py-2.5 px-3">Nama Fail / Folder</th>
+                <th class="py-2.5 px-3">Jenis</th>
+                <th class="py-2.5 px-3">Saiz</th>
+                <th class="py-2.5 px-3">Kemas Kini</th>
+                <th class="py-2.5 px-3 text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">${barisFolder}${barisFail}</tbody>
+          </table>
+        </div>`;
+    }
+
+    // ==================== TINDAKAN PENGURUSAN FAIL CANGGIH ====================
+    function bukaModalCiptaFolder() {
+      if (!DRIVE_STACK.length) return;
+      document.getElementById('inNamaFolderBaru').value = '';
+      bukaModal('modalCiptaFolder');
+      setTimeout(() => document.getElementById('inNamaFolderBaru').focus(), 100);
+    }
+
+    function prosesCiptaFolder(e) {
+      e.preventDefault();
+      const namaBaru = document.getElementById('inNamaFolderBaru').value.trim();
+      if (!namaBaru || !DRIVE_STACK.length) return;
+      const btn = document.getElementById('btnSubmitFolderBaru');
+      btn.disabled = true; btn.textContent = 'Mencipta...';
       const target = DRIVE_STACK[DRIVE_STACK.length - 1];
-      paparToast('Mencipta subfolder dalam Google Drive...', 'info');
-      panggilAPI('ciptaSubfolderDriveAdmin', { parentId: target.id, namaBaru: namaBaru.trim() }, ADMIN_AUTH).then(res => {
+
+      panggilAPI('ciptaSubfolderDrive', { parentId: target.id, namaBaru }).then(res => {
+        btn.disabled = false; btn.textContent = 'Cipta Folder';
+        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
+        if (res.ok) {
+          tutupModal('modalCiptaFolder');
+          segarSemulaFolderSemasa();
+        }
+      }).catch(err => {
+        btn.disabled = false; btn.textContent = 'Cipta Folder';
+        paparToast(err.message, 'ralat');
+      });
+    }
+
+    // DRAG & DROP + MULTI-FILE UPLOAD SEMUA JENIS FAIL
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('driveContentArea').classList.add('drop-active');
+    }
+    function handleDragLeave(e) {
+      document.getElementById('driveContentArea').classList.remove('drop-active');
+    }
+    function handleDropFiles(e) {
+      e.preventDefault();
+      document.getElementById('driveContentArea').classList.remove('drop-active');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        muatNaikBanyakFail(e.dataTransfer.files);
+      }
+    }
+
+    function bacaFailKeBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function muatNaikBanyakFail(fileList) {
+      if (!fileList || !fileList.length || !DRIVE_STACK.length) return;
+      const target = DRIVE_STACK[DRIVE_STACK.length - 1];
+      const files = Array.from(fileList);
+      const wrap = document.getElementById('uploadProgressBarWrap');
+      const txt = document.getElementById('uploadProgressText');
+      const pct = document.getElementById('uploadProgressPct');
+      const fill = document.getElementById('uploadProgressFill');
+
+      wrap.classList.remove('hidden');
+      let berjaya = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const peratus = Math.round(((i) / files.length) * 100);
+        fill.style.width = peratus + '%';
+        pct.textContent = peratus + '%';
+
+        if (file.size > 25 * 1024 * 1024) {
+          paparToast(`"${file.name}" melebihi had 25MB. Sila muat naik terus di Google Drive.`, 'ralat');
+          continue;
+        }
+
+        txt.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Memuat naik (${i + 1}/${files.length}): ${esc(file.name)}`;
+        try {
+          const base64 = await bacaFailKeBase64(file);
+          const res = await panggilAPI('uploadFailKeFolder', {
+            parentId: target.id,
+            base64,
+            namaFail: file.name,
+            mime: file.type || 'application/octet-stream'
+          });
+          if (res.ok) berjaya++;
+          else paparToast(res.mesej, 'ralat');
+        } catch (err) {
+          paparToast('Ralat muat naik ' + file.name + ': ' + err.message, 'ralat');
+        }
+      }
+
+      fill.style.width = '100%';
+      pct.textContent = '100%';
+      document.getElementById('inputUploadBanyak').value = '';
+      setTimeout(() => wrap.classList.add('hidden'), 800);
+
+      if (berjaya > 0) {
+        paparToast(`${berjaya} fail berjaya dimuat naik ke Google Drive!`);
+        segarSemulaFolderSemasa();
+      }
+    }
+
+    function bukaPreviewFail(nama, previewUrl, downloadUrl, urlPenuh) {
+      document.getElementById('previewTajuk').textContent = nama;
+      document.getElementById('previewIframe').src = previewUrl;
+      document.getElementById('previewBtnDownload').href = downloadUrl;
+      document.getElementById('previewBtnDrive').href = urlPenuh;
+      bukaModal('modalPreviewFail');
+    }
+
+    function tutupPreviewFail() {
+      document.getElementById('previewIframe').src = '';
+      tutupModal('modalPreviewFail');
+    }
+
+    function salinPautan(url) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => paparToast('Pautan Google Drive berjaya disalin!'));
+      } else {
+        prompt('Salin pautan ini:', url);
+      }
+    }
+
+    function tukarNamaItem(id, jenis, namaLama) {
+      const namaBaru = prompt('Masukkan nama baharu:', namaLama);
+      if (!namaBaru || !namaBaru.trim() || namaBaru.trim() === namaLama) return;
+      paparToast('Menukar nama...', 'info');
+      panggilAPI('tukarNamaItemDrive', { itemId: id, jenis, namaBaru: namaBaru.trim() }).then(res => {
         paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
         if (res.ok) segarSemulaFolderSemasa();
       });
     }
 
-    function muatNaikFailUnit(input) {
-      const file = input.files[0];
-      if (!file || !ADMIN_AUTH || !DRIVE_STACK.length) return;
-      if (file.size > 15 * 1024 * 1024) return paparToast('Had saiz fail ialah 15MB bagi muat naik terus.', 'ralat');
-      const target = DRIVE_STACK[DRIVE_STACK.length - 1];
-      paparToast('Memuat naik "' + file.name + '" ke Google Drive...', 'info');
+    function padamItem(id, jenis, nama) {
+      if (!confirm(`Pasti mahu memadam "${nama}" ke Tong Sampah (Trash) Google Drive?`)) return;
+      paparToast('Memadam item...', 'info');
+      panggilAPI('padamItemDrive', { itemId: id, jenis }).then(res => {
+        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
+        if (res.ok) segarSemulaFolderSemasa();
+      });
+    }
 
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const base64 = ev.target.result.split(',')[1];
-        panggilAPI('uploadFailKeFolderAdmin', {
-          parentId: target.id,
-          base64,
-          namaFail: file.name,
-          mime: file.type
-        }, ADMIN_AUTH).then(res => {
-          input.value = '';
-          paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
-          if (res.ok) segarSemulaFolderSemasa();
+    function bukaModalPindah(id, jenis, nama) {
+      ITEM_PINDAH = { id, jenis, nama };
+      document.getElementById('pindahNamaItem').textContent = nama;
+
+      const sel = document.getElementById('selectDestFolder');
+      let opts = [];
+
+      // 1. Subfolder dalam folder semasa
+      if (DRIVE_DATA_SEMASA && DRIVE_DATA_SEMASA.folders) {
+        DRIVE_DATA_SEMASA.folders.forEach(sf => {
+          if (sf.id !== id) opts.push(`<option value="${esc(sf.id)}">📁 Subfolder: ${esc(sf.nama)}</option>`);
         });
-      };
-      reader.readAsDataURL(file);
+      }
+      // 2. Folder induk dalam laluan breadcrumb (jika berada dalam subfolder)
+      if (DRIVE_STACK.length > 1) {
+        const parentItem = DRIVE_STACK[DRIVE_STACK.length - 2];
+        opts.push(`<option value="${esc(parentItem.id)}">⬆️ Naik ke: ${esc(parentItem.nama)}</option>`);
+      }
+      // 3. Semua 5 folder unit utama sekolah
+      if (DATA_GLOBAL && DATA_GLOBAL.menuUnit) {
+        Object.keys(DATA_GLOBAL.menuUnit).forEach(u => {
+          const fid = DATA_GLOBAL.menuUnit[u].folderId;
+          if (fid && fid !== id) opts.push(`<option value="${esc(fid)}">🏢 Unit Utama: ${esc(u)}</option>`);
+        });
+      }
+
+      sel.innerHTML = opts.join('') || '<option value="">Tiada folder destinasi lain</option>';
+      bukaModal('modalPindahItem');
+    }
+
+    function prosesPindahItem(e) {
+      e.preventDefault();
+      if (!ITEM_PINDAH) return;
+      const targetFolderId = document.getElementById('selectDestFolder').value;
+      if (!targetFolderId) return paparToast('Sila pilih folder destinasi.', 'ralat');
+
+      const btn = document.getElementById('btnSubmitPindah');
+      btn.disabled = true; btn.textContent = 'Memindahkan...';
+
+      panggilAPI('pindahItemDrive', {
+        itemId: ITEM_PINDAH.id,
+        jenis: ITEM_PINDAH.jenis,
+        targetFolderId
+      }).then(res => {
+        btn.disabled = false; btn.textContent = 'Pindah Sekarang';
+        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
+        if (res.ok) {
+          delete DRIVE_CACHE[targetFolderId];
+          tutupModal('modalPindahItem');
+          segarSemulaFolderSemasa();
+        }
+      }).catch(err => {
+        btn.disabled = false; btn.textContent = 'Pindah Sekarang';
+        paparToast(err.message, 'ralat');
+      });
     }
 
     function tapisCarian() {
-      const q = document.getElementById('inputCarian').value.toLowerCase().trim();
       if (UNIT_SEMASA !== 'Utama' && DRIVE_DATA_SEMASA) {
-        renderIsiFolderDrive(DRIVE_DATA_SEMASA, q);
+        terapTapisSusun();
         return;
       }
       if (!DATA_GLOBAL) return;
+      const q = document.getElementById('inputCarian').value.toLowerCase().trim();
       renderPengumuman((DATA_GLOBAL.pengumuman || []).filter(x => x.tajuk.toLowerCase().includes(q)));
       renderPautan((DATA_GLOBAL.pautanPantas || []).filter(x => x.tajuk.toLowerCase().includes(q)));
       if (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.senarai) {
@@ -1167,7 +1617,6 @@
           document.getElementById('lblAdminSub').textContent = 'Mod Master Admin';
           document.getElementById('lblAdminTitle').textContent = 'Panel Kawalan';
           document.getElementById('icoStatusAdmin').className = 'fa-solid fa-crown text-yellow-300 text-sm';
-          document.getElementById('driveAdminTools').classList.remove('hidden');
           tutupModal('modalLoginAdmin');
           isiBorangAdmin();
           bukaModal('modalAdminPanel');
@@ -1188,7 +1637,6 @@
       document.getElementById('lblAdminSub').textContent = 'Selamat Datang,';
       document.getElementById('lblAdminTitle').textContent = 'Pentadbir';
       document.getElementById('icoStatusAdmin').className = 'fa-solid fa-user text-sm';
-      document.getElementById('driveAdminTools').classList.add('hidden');
       document.getElementById('loginPass').value = '';
       tutupModal('modalAdminPanel');
       paparToast('Anda telah log keluar daripada Mod Master Admin.', 'info');

@@ -1,5 +1,5 @@
 // =========================================================================
-// KONFIGURASI PANGKALAN DATA, GOOGLE DRIVE & MASTER ADMIN
+// KONFIGURASI PANGKALAN DATA, GOOGLE DRIVE & MASTER ADMIN (VERSI 2 - PRO)
 // =========================================================================
 const SPREADSHEET_ID = '1T5GI_JYv6w1wWSEvkvzrUP7c0wD8bcRg7NrC33C6z6U';
 const DRIVE_FOLDER_ID = '1rlBY-1oMe8jJIYmk1GBDaAHFkFoWUXZp';
@@ -33,7 +33,7 @@ function doGet(e) {
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
-      mesej: 'API Portal Pengurusan Digital aktif dan bersedia.'
+      mesej: 'API Portal Pengurusan Digital v2 aktif dan bersedia.'
     })).setMimeType(ContentService.MimeType.JSON);
   }
 }
@@ -55,16 +55,26 @@ function doPost(e) {
 function handleApiCall(action, auth, payload) {
   const p = payload || {};
   switch (action) {
+    // Dashboard & Kalendar
     case 'getDashboardData': return getDashboardData();
-    case 'bacaIsiFolderDrive': return bacaIsiFolderDrive(p.folderId);
     case 'loginMasterAdmin': return loginMasterAdmin(p.user, p.pass);
     case 'ujiSambunganKalendar': return ujiSambunganKalendar(auth, p.calId);
     case 'simpanKalendarIdAdmin': return simpanKalendarIdAdmin(auth, p.calId);
     case 'simpanTetapanAdmin': return simpanTetapanAdmin(auth, p);
     case 'uploadGambarKeDrive': return uploadGambarKeDrive(auth, p.base64, p.namaFail, p.mime, p.kunci);
     case 'janaSubfolderUnitAdmin': return janaSubfolderUnitAdmin(auth);
-    case 'ciptaSubfolderDriveAdmin': return ciptaSubfolderDriveAdmin(auth, p.parentId, p.namaBaru);
-    case 'uploadFailKeFolderAdmin': return uploadFailKeFolderAdmin(auth, p.parentId, p.base64, p.namaFail, p.mime);
+
+    // Pengurusan Fail Google Drive Canggih (Terbuka di semua folder unit)
+    case 'bacaIsiFolderDrive': return bacaIsiFolderDrive(p.folderId);
+    case 'ciptaSubfolderDrive': return ciptaSubfolderDrive(p.parentId, p.namaBaru);
+    case 'ciptaSubfolderDriveAdmin': return ciptaSubfolderDrive(p.parentId, p.namaBaru);
+    case 'uploadFailKeFolder': return uploadFailKeFolder(p.parentId, p.base64, p.namaFail, p.mime);
+    case 'uploadFailKeFolderAdmin': return uploadFailKeFolder(p.parentId, p.base64, p.namaFail, p.mime);
+    case 'tukarNamaItemDrive': return tukarNamaItemDrive(p.itemId, p.jenis, p.namaBaru);
+    case 'padamItemDrive': return padamItemDrive(p.itemId, p.jenis);
+    case 'pindahItemDrive': return pindahItemDrive(p.itemId, p.jenis, p.targetFolderId);
+
+    // Pengurusan Kandungan Portal (Master Admin)
     case 'tambahPengumumanAdmin': return tambahPengumumanAdmin(auth, p);
     case 'tambahPautanAdmin': return tambahPautanAdmin(auth, p);
     case 'tambahRetenAdmin': return tambahRetenAdmin(auth, p);
@@ -159,9 +169,7 @@ function dapatkanAtauCiptaSubfolder(parentFolder, nama) {
   const it = parentFolder.getFoldersByName(nama);
   if (it.hasNext()) return it.next();
   const f = parentFolder.createFolder(nama);
-  try {
-    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  } catch (e) {}
+  try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
   return f;
 }
 
@@ -242,7 +250,7 @@ function pastikanPangkalanDataWujud() {
 }
 
 // =========================================================================
-// PENEROKA SUBFOLDER GOOGLE DRIVE (AUTO BUKA SUBFOLDER & FAIL)
+// PENGURUSAN FAIL GOOGLE DRIVE CANGGIH (BACA, CIPTA, UPLOAD, RENAME, PINDAH, PADAM)
 // =========================================================================
 function bacaIsiFolderDrive(folderInput) {
   try {
@@ -253,11 +261,14 @@ function bacaIsiFolderDrive(folderInput) {
     const fIt = folder.getFolders();
     while (fIt.hasNext()) {
       const sf = fIt.next();
+      if (sf.isTrashed()) continue;
+      const upd = sf.getLastUpdated();
       folders.push({
         id: sf.getId(),
         nama: sf.getName(),
         url: sf.getUrl(),
-        tarikh: Utilities.formatDate(sf.getLastUpdated(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy')
+        tarikh: Utilities.formatDate(upd, 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm'),
+        updatedTs: upd.getTime()
       });
     }
     folders.sort((a, b) => a.nama.localeCompare(b.nama));
@@ -266,13 +277,25 @@ function bacaIsiFolderDrive(folderInput) {
     const flIt = folder.getFiles();
     while (flIt.hasNext()) {
       const fl = flIt.next();
+      if (fl.isTrashed()) continue;
+      const flId = fl.getId();
+      const mime = fl.getMimeType() || '';
+      const saizBytes = fl.getSize() || 0;
+      const upd = fl.getLastUpdated();
+
       files.push({
-        id: fl.getId(),
+        id: flId,
         nama: fl.getName(),
         url: fl.getUrl(),
-        mime: fl.getMimeType(),
-        saiz: formatSaizFail(fl.getSize()),
-        tarikh: Utilities.formatDate(fl.getLastUpdated(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy')
+        previewUrl: 'https://drive.google.com/file/d/' + flId + '/preview',
+        downloadUrl: 'https://drive.google.com/uc?export=download&id=' + flId,
+        thumbnailUrl: 'https://drive.google.com/thumbnail?id=' + flId + '&sz=w480',
+        mime: mime,
+        kategori: kategorikanMime(mime, fl.getName()),
+        saiz: formatSaizFail(saizBytes),
+        sizeBytes: saizBytes,
+        tarikh: Utilities.formatDate(upd, 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm'),
+        updatedTs: upd.getTime()
       });
     }
     files.sort((a, b) => a.nama.localeCompare(b.nama));
@@ -288,10 +311,102 @@ function bacaIsiFolderDrive(folderInput) {
       files: files
     };
   } catch (err) {
+    return { ok: false, mesej: 'Gagal membuka folder Google Drive: ' + err.message };
+  }
+}
+
+function kategorikanMime(mime, nama) {
+  const m = String(mime || '').toLowerCase();
+  const n = String(nama || '').toLowerCase();
+  if (m.includes('image') || /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n)) return 'imej';
+  if (m.includes('pdf') || n.endsWith('.pdf')) return 'pdf';
+  if (m.includes('spreadsheet') || m.includes('excel') || m.includes('sheet') || /\.(xlsx?|csv)$/.test(n)) return 'excel';
+  if (m.includes('document') || m.includes('word') || /\.(docx?|rtf|txt)$/.test(n)) return 'dokumen';
+  if (m.includes('presentation') || m.includes('powerpoint') || /\.(pptx?)$/.test(n)) return 'slaid';
+  if (m.includes('video') || /\.(mp4|mov|avi|mkv|webm)$/.test(n)) return 'video';
+  if (m.includes('audio') || /\.(mp3|wav|m4a|ogg)$/.test(n)) return 'audio';
+  if (m.includes('zip') || m.includes('rar') || m.includes('compressed') || /\.(zip|rar|7z)$/.test(n)) return 'arkib';
+  return 'lain';
+}
+
+function ciptaSubfolderDrive(parentId, namaBaru) {
+  const nama = String(namaBaru || '').trim();
+  if (!nama) return { ok: false, mesej: 'Sila masukkan nama folder baharu.' };
+  try {
+    const induk = DriveApp.getFolderById(ekstrakFolderId(parentId) || DRIVE_FOLDER_ID);
+    const sub = induk.createFolder(nama);
+    try { sub.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
     return {
-      ok: false,
-      mesej: 'Gagal membuka folder Google Drive: ' + err.message
+      ok: true,
+      folder: { id: sub.getId(), nama: sub.getName(), url: sub.getUrl() },
+      mesej: 'Folder "' + nama + '" berjaya dicipta dalam Google Drive!'
     };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal mencipta folder: ' + err.message };
+  }
+}
+
+function uploadFailKeFolder(parentId, base64Data, namaFail, jenisMime) {
+  try {
+    if (!base64Data) return { ok: false, mesej: 'Data fail kosong.' };
+    const induk = DriveApp.getFolderById(ekstrakFolderId(parentId) || DRIVE_FOLDER_ID);
+    const bytes = Utilities.base64Decode(base64Data);
+    const blob = Utilities.newBlob(bytes, jenisMime || 'application/octet-stream', namaFail || ('Fail_' + Date.now()));
+    const file = induk.createFile(blob);
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    return {
+      ok: true,
+      file: { id: file.getId(), nama: file.getName(), url: file.getUrl() },
+      mesej: 'Fail "' + file.getName() + '" berjaya dimuat naik!'
+    };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal memuat naik "' + namaFail + '": ' + err.message };
+  }
+}
+
+function tukarNamaItemDrive(itemId, jenis, namaBaru) {
+  const nama = String(namaBaru || '').trim();
+  if (!itemId || !nama) return { ok: false, mesej: 'Nama baharu tidak sah.' };
+  try {
+    if (jenis === 'folder') {
+      DriveApp.getFolderById(itemId).setName(nama);
+    } else {
+      DriveApp.getFileById(itemId).setName(nama);
+    }
+    return { ok: true, mesej: 'Nama berjaya ditukar kepada "' + nama + '".' };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal menukar nama: ' + err.message };
+  }
+}
+
+function padamItemDrive(itemId, jenis) {
+  if (!itemId) return { ok: false, mesej: 'ID item tidak sah.' };
+  try {
+    if (jenis === 'folder') {
+      DriveApp.getFolderById(itemId).setTrashed(true);
+    } else {
+      DriveApp.getFileById(itemId).setTrashed(true);
+    }
+    return { ok: true, mesej: 'Item berjaya dialihkan ke Tong Sampah (Trash) Google Drive.' };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal memadam item: ' + err.message };
+  }
+}
+
+function pindahItemDrive(itemId, jenis, targetFolderId) {
+  const destId = ekstrakFolderId(targetFolderId);
+  if (!itemId || !destId) return { ok: false, mesej: 'Folder destinasi tidak sah.' };
+  if (itemId === destId) return { ok: false, mesej: 'Tidak boleh memindahkan folder ke dalam dirinya sendiri.' };
+  try {
+    const destFolder = DriveApp.getFolderById(destId);
+    if (jenis === 'folder') {
+      DriveApp.getFolderById(itemId).moveTo(destFolder);
+    } else {
+      DriveApp.getFileById(itemId).moveTo(destFolder);
+    }
+    return { ok: true, mesej: 'Berjaya dipindahkan ke folder "' + destFolder.getName() + '".' };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal memindahkan item: ' + err.message };
   }
 }
 
@@ -567,34 +682,6 @@ function janaSubfolderUnitAdmin(auth) {
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
   pastikanSubfolderUnit(false);
   return { ok: true, mesej: 'Semua 5 subfolder Google Drive unit (Pentadbiran, Kurikulum, HEM, Kokurikulum, PPKI) telah disahkan dan dipautkan!' };
-}
-
-function ciptaSubfolderDriveAdmin(auth, parentId, namaBaru) {
-  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
-  const nama = String(namaBaru || '').trim();
-  if (!nama) return { ok: false, mesej: 'Nama subfolder tidak boleh kosong.' };
-  try {
-    const induk = DriveApp.getFolderById(ekstrakFolderId(parentId) || DRIVE_FOLDER_ID);
-    const sub = induk.createFolder(nama);
-    try { sub.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
-    return { ok: true, mesej: 'Subfolder "' + nama + '" berjaya dicipta dalam Google Drive!' };
-  } catch (err) {
-    return { ok: false, mesej: 'Gagal mencipta subfolder: ' + err.message };
-  }
-}
-
-function uploadFailKeFolderAdmin(auth, parentId, base64Data, namaFail, jenisMime) {
-  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
-  try {
-    const induk = DriveApp.getFolderById(ekstrakFolderId(parentId) || DRIVE_FOLDER_ID);
-    const bytes = Utilities.base64Decode(base64Data);
-    const blob = Utilities.newBlob(bytes, jenisMime || 'application/octet-stream', namaFail);
-    const file = induk.createFile(blob);
-    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
-    return { ok: true, mesej: 'Fail "' + namaFail + '" berjaya dimuat naik ke Google Drive!' };
-  } catch (err) {
-    return { ok: false, mesej: 'Gagal memuat naik fail: ' + err.message };
-  }
 }
 
 function tambahPengumumanAdmin(auth, item) {
