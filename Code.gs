@@ -68,6 +68,8 @@ function handleApiCall(action, auth, payload) {
     case 'bacaIsiFolderDrive': return bacaIsiFolderDrive(p.folderId);
     case 'ciptaSubfolderDrive': return ciptaSubfolderDrive(p.parentId, p.namaBaru);
     case 'ciptaSubfolderDriveAdmin': return ciptaSubfolderDrive(p.parentId, p.namaBaru);
+    case 'mulaResumableUpload': return mulaResumableUpload(p.parentId, p.namaFail, p.mime, p.saiz, p.origin);
+    case 'sahkanFailUpload': return sahkanFailUpload(p.fileId);
     case 'uploadFailKeFolder': return uploadFailKeFolder(p.parentId, p.base64, p.namaFail, p.mime);
     case 'uploadFailKeFolderAdmin': return uploadFailKeFolder(p.parentId, p.base64, p.namaFail, p.mime);
     case 'tukarNamaItemDrive': return tukarNamaItemDrive(p.itemId, p.jenis, p.namaBaru);
@@ -362,6 +364,90 @@ function uploadFailKeFolder(parentId, base64Data, namaFail, jenisMime) {
   } catch (err) {
     return { ok: false, mesej: 'Gagal memuat naik "' + namaFail + '": ' + err.message };
   }
+}
+
+
+/**
+ * MUAT NAIK TANPA HAD SAIZ (Google Drive Resumable Upload API)
+ * Membina sesi muat naik terus antara pelayar pengguna dan pelayan Google Drive
+ * (tiada had 25MB/50MB Apps Script — menyokong fail ratusan MB hingga berbilang GB).
+ */
+function mulaResumableUpload(parentId, namaFail, jenisMime, saizFail, origin) {
+  try {
+    const pid = ekstrakFolderId(parentId) || DRIVE_FOLDER_ID;
+    const initUrl = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true';
+    const metadata = {
+      name: namaFail || ('Fail_' + Date.now()),
+      parents: [pid]
+    };
+
+    const headers = {
+      'Authorization': 'Bearer ' + ScriptApp.getOAuthToken(),
+      'Content-Type': 'application/json; charset=UTF-8',
+      'X-Upload-Content-Type': jenisMime || 'application/octet-stream'
+    };
+    if (saizFail !== undefined && saizFail !== null && Number(saizFail) >= 0) {
+      headers['X-Upload-Content-Length'] = String(saizFail);
+    }
+    if (origin) {
+      headers['Origin'] = String(origin).trim();
+    }
+
+    const res = UrlFetchApp.fetch(initUrl, {
+      method: 'post',
+      headers: headers,
+      payload: JSON.stringify(metadata),
+      muteHttpExceptions: true
+    });
+
+    const code = res.getResponseCode();
+    if (code < 200 || code >= 300) {
+      return { ok: false, mesej: 'Gagal memulakan sesi Google Drive (HTTP ' + code + '): ' + res.getContentText() };
+    }
+
+    const allHeaders = res.getAllHeaders();
+    let uploadUrl = allHeaders['Location'] || allHeaders['location'] || '';
+    if (!uploadUrl) {
+      Object.keys(allHeaders).forEach(k => {
+        if (k.toLowerCase() === 'location') uploadUrl = allHeaders[k];
+      });
+    }
+
+    if (!uploadUrl) {
+      return { ok: false, mesej: 'Pautan sesi muat naik tidak dikembalikan oleh Google Drive.' };
+    }
+
+    return { ok: true, uploadUrl: uploadUrl };
+  } catch (err) {
+    return { ok: false, mesej: 'Ralat sesi Resumable Upload: ' + err.message };
+  }
+}
+
+/**
+ * Sahkan kebenaran perkongsian fail selepas muat naik terus selesai
+ */
+function sahkanFailUpload(fileId) {
+  try {
+    if (!fileId) return { ok: false, mesej: 'ID fail kosong.' };
+    const file = DriveApp.getFileById(fileId);
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    return { ok: true, id: file.getId(), nama: file.getName(), url: file.getUrl() };
+  } catch (err) {
+    return { ok: false, mesej: 'Fail berjaya dimuat naik, tetapi gagal kemas kini kongsi: ' + err.message };
+  }
+}
+
+/**
+ * JALANKAN SEKALI (Run > sahkanKebenaranUpload) jika menaik taraf daripada v2
+ * supaya Apps Script mendapat kebenaran UrlFetchApp untuk muat naik tanpa had saiz.
+ */
+function sahkanKebenaranUpload() {
+  dapatkanFolderInduk().getName();
+  UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/about?fields=user', {
+    headers: { 'Authorization': 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  return 'Kebenaran muat naik tanpa had saiz (Google Drive Resumable API) telah aktif!';
 }
 
 function tukarNamaItemDrive(itemId, jenis, namaBaru) {
