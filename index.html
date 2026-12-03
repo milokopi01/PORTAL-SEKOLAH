@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwDblt15NNkVBEvmkp55pAuBa-nuldiplpfLV8qG90oZtAXbIVJ1Yj0pdcyrUxDQIXX4w/exec";</script>
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
@@ -10,10 +10,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #eef4fb; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #eef4fb; overflow-x: hidden; }
     .font-script { font-family: 'Dancing Script', cursive; }
     .header-overlay {
-      background: linear-gradient(90deg, #fffdf0 0%, #fef9c3 34%, rgba(255,255,255,0.88) 54%, rgba(13,59,142,0.18) 100%);
+      background: linear-gradient(90deg, #fffdf0 0%, #fef9c3 34%, rgba(255,255,255,0.88) 54%, rgba(13,59,142,0.16) 100%);
     }
     .sidebar-bg {
       background: linear-gradient(180deg, #0b3582 0%, #072154 100%);
@@ -22,19 +23,23 @@
       background: linear-gradient(90deg, #1045a1 0%, #1d5fd1 100%);
     }
     .hero-curve {
-      background: linear-gradient(112deg, #1045a1 0%, #1045a1 2.2%, #facc15 2.4%, #facc15 5.2%, #ffffff 5.4%, #f0f7ff 56%, rgba(255,255,255,0) 68%);
+      background: linear-gradient(112deg, #1045a1 0%, #1045a1 2%, #facc15 2.2%, #facc15 4.8%, #ffffff 5%, #f0f7ff 56%, rgba(255,255,255,0) 68%);
     }
     .tahniah-bg {
       background: radial-gradient(circle at 25% 50%, #fef08a 0%, #dbeafe 60%, #eff6ff 100%);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
+    .unit-active-ring { box-shadow: 0 0 0 3px #facc15, 0 8px 18px rgba(0,0,0,0.22); transform: translateX(3px); }
   </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased min-h-screen w-full flex flex-col">
 
-  <!-- ==================== TOP HEADER BANNER ==================== -->
-  <header class="relative w-full h-28 md:h-32 overflow-hidden border-b-2 border-yellow-400 bg-white">
+  <!-- TOAST NOTIFIKASI LICIN -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[99] hidden max-w-sm px-4 py-3 rounded-xl shadow-2xl text-white text-xs md:text-sm font-bold flex items-center gap-2.5 transition-all"></div>
+
+  <!-- ==================== TOP HEADER BANNER (FULL WIDTH AUTO-FIT) ==================== -->
+  <header class="relative w-full h-24 md:h-28 2xl:h-32 overflow-hidden border-b-2 border-yellow-400 bg-white shrink-0">
     <img id="hdrFullImg" src="" alt="Header Sekolah" class="hidden absolute inset-0 w-full h-full object-cover object-center z-0">
 
     <div id="hdrStandardWrap" class="absolute inset-0">
@@ -43,24 +48,24 @@
       <div class="header-overlay absolute inset-0"></div>
     </div>
 
-    <div class="relative z-10 max-w-[1440px] mx-auto h-full px-4 flex items-center justify-between">
+    <div class="relative z-10 w-full h-full px-4 lg:px-6 flex items-center justify-between">
       <div id="hdrLeftLogos" class="flex items-center gap-2.5 md:gap-3.5">
-        <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/95 shadow-md border-2 border-yellow-400 flex items-center justify-center p-1 overflow-hidden">
+        <div class="w-12 h-12 md:w-16 md:h-16 rounded-full bg-white/95 shadow-md border-2 border-yellow-400 flex items-center justify-center p-1 overflow-hidden">
           <img id="imgJata" src="" class="hidden w-full h-full object-contain" alt="Jata">
-          <i id="icoJata" class="fa-solid fa-shield-halved text-3xl text-[#0b2c6b]"></i>
+          <i id="icoJata" class="fa-solid fa-shield-halved text-2xl md:text-3xl text-[#0b2c6b]"></i>
         </div>
-        <div class="h-12 w-[1.5px] bg-slate-400/50 hidden sm:block"></div>
-        <div class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-white/95 shadow-md border-2 border-blue-800 flex items-center justify-center p-1 overflow-hidden">
+        <div class="h-10 md:h-12 w-[1.5px] bg-slate-400/50 hidden sm:block"></div>
+        <div class="w-12 h-12 md:w-16 md:h-16 rounded-full bg-white/95 shadow-md border-2 border-blue-800 flex items-center justify-center p-1 overflow-hidden">
           <img id="imgLogo" src="" class="hidden w-full h-full object-contain" alt="Logo Sekolah">
-          <i id="icoLogo" class="fa-solid fa-graduation-cap text-3xl text-yellow-500"></i>
+          <i id="icoLogo" class="fa-solid fa-graduation-cap text-2xl md:text-3xl text-yellow-500"></i>
         </div>
       </div>
 
       <div id="hdrCenterTitle" class="text-center flex-1 px-2">
-        <div class="font-script text-2xl md:text-4xl text-[#0b2c6b] leading-none drop-shadow-sm">
+        <div class="font-script text-2xl md:text-4xl 2xl:text-[42px] text-[#0b2c6b] leading-none drop-shadow-sm">
           Portal Pengurusan Digital
         </div>
-        <h1 id="hdrNamaSekolah" class="text-xl md:text-3xl font-extrabold tracking-wide text-[#092459] uppercase leading-tight">
+        <h1 id="hdrNamaSekolah" class="text-lg md:text-3xl 2xl:text-4xl font-extrabold tracking-wide text-[#092459] uppercase leading-tight">
           SMK SUNGAI BAYOR
         </h1>
       </div>
@@ -80,26 +85,26 @@
     </div>
   </header>
 
-  <!-- ==================== TOP NAVIGATION BAR ==================== -->
-  <nav class="bg-[#0d3b8e] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+  <!-- ==================== TOP NAVIGATION BAR (FULL WIDTH) ==================== -->
+  <nav class="bg-[#0d3b8e] text-white shadow-md sticky top-0 z-30 w-full shrink-0">
+    <div class="w-full px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1 md:gap-2 overflow-x-auto text-xs md:text-sm font-semibold">
-        <button onclick="bukaUnit('Utama')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#facc15] text-[#0b2c6b] font-bold shadow">
+        <button data-nav="Utama" onclick="bukaUnit('Utama')" class="top-nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#facc15] text-[#0b2c6b] font-bold shadow transition">
           <i class="fa-solid fa-house"></i> Utama
         </button>
-        <button onclick="bukaUnit('Pentadbiran')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+        <button data-nav="Pentadbiran" onclick="bukaUnit('Pentadbiran')" class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
           <i class="fa-solid fa-gear"></i> Pentadbiran
         </button>
-        <button onclick="bukaUnit('Kurikulum')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+        <button data-nav="Kurikulum" onclick="bukaUnit('Kurikulum')" class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
           <i class="fa-solid fa-book-open"></i> Kurikulum
         </button>
-        <button onclick="bukaUnit('HEM')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+        <button data-nav="HEM" onclick="bukaUnit('HEM')" class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
           <i class="fa-solid fa-hand-holding-heart"></i> HEM
         </button>
-        <button onclick="bukaUnit('Kokurikulum')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+        <button data-nav="Kokurikulum" onclick="bukaUnit('Kokurikulum')" class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
           <i class="fa-solid fa-trophy"></i> Kokurikulum
         </button>
-        <button onclick="bukaUnit('PPKI')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+        <button data-nav="PPKI" onclick="bukaUnit('PPKI')" class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
           <i class="fa-solid fa-wheelchair"></i> PPKI
         </button>
         <button onclick="bukaModal('modalPelawat')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
@@ -107,46 +112,52 @@
         </button>
       </div>
 
-      <div class="relative w-full sm:w-56">
-        <input id="inputCarian" type="text" placeholder="Carian..." oninput="tapisCarian()"
-               class="w-full bg-white text-slate-800 text-xs md:text-sm rounded-full pl-4 pr-9 py-1.5 focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-inner">
-        <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button onclick="muatDataDashboard(true)" title="Klik untuk segerak data terkini" class="hidden md:flex items-center gap-1.5 text-[11px] font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-full transition">
+          <span id="dotSync" class="w-2 h-2 rounded-full bg-yellow-300 animate-pulse"></span>
+          <span id="lblSync">Menyegerak...</span>
+        </button>
+        <div class="relative flex-1 sm:w-60 2xl:w-72">
+          <input id="inputCarian" type="text" placeholder="Carian pantas..." oninput="tapisCarian()"
+                 class="w-full bg-white text-slate-800 text-xs md:text-sm rounded-full pl-4 pr-9 py-1.5 focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-inner">
+          <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+        </div>
       </div>
     </div>
   </nav>
 
-  <!-- ==================== BADAN UTAMA ==================== -->
-  <div class="flex-1 max-w-[1440px] w-full mx-auto flex flex-col lg:flex-row">
+  <!-- ==================== BADAN UTAMA (FULL SCREEN AUTO-FIT) ==================== -->
+  <div class="flex-1 w-full flex flex-col lg:flex-row min-h-0">
 
     <!-- SIDEBAR KIRI -->
-    <aside class="sidebar-bg text-white w-full lg:w-56 xl:w-60 shrink-0 p-4 flex flex-col justify-between">
+    <aside class="sidebar-bg text-white w-full lg:w-56 xl:w-64 2xl:w-72 shrink-0 p-4 flex flex-col justify-between">
       <div>
-        <p id="txtSloganSidebar" class="text-center italic font-semibold text-sm text-blue-100 leading-snug mb-5 px-1">
+        <p id="txtSloganSidebar" class="text-center italic font-semibold text-sm 2xl:text-base text-blue-100 leading-snug mb-5 px-1">
           "Bersama Membina Insan Cemerlang"
         </p>
 
-        <div class="space-y-2.5 text-sm font-bold">
-          <button onclick="bukaUnit('Utama')" class="w-full flex items-center justify-between bg-[#facc15] text-[#0b2c6b] px-3 py-2.5 rounded-full shadow-md hover:brightness-105 transition">
+        <div class="space-y-2.5 text-sm 2xl:text-[15px] font-bold">
+          <button data-side="Utama" onclick="bukaUnit('Utama')" class="side-nav-btn w-full flex items-center justify-between bg-[#facc15] text-[#0b2c6b] px-3 py-2.5 rounded-full shadow-md hover:brightness-105 transition">
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/85 flex items-center justify-center"><i class="fa-solid fa-house text-xs"></i></span> Utama</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
-          <button onclick="bukaUnit('Pentadbiran')" class="w-full flex items-center justify-between bg-[#2563eb] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+          <button data-side="Pentadbiran" onclick="bukaUnit('Pentadbiran')" class="side-nav-btn w-full flex items-center justify-between bg-[#2563eb] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-gear text-xs"></i></span> Pentadbiran</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
-          <button onclick="bukaUnit('Kurikulum')" class="w-full flex items-center justify-between bg-[#16a34a] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+          <button data-side="Kurikulum" onclick="bukaUnit('Kurikulum')" class="side-nav-btn w-full flex items-center justify-between bg-[#16a34a] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-book-open text-xs"></i></span> Kurikulum</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
-          <button onclick="bukaUnit('HEM')" class="w-full flex items-center justify-between bg-[#f97316] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+          <button data-side="HEM" onclick="bukaUnit('HEM')" class="side-nav-btn w-full flex items-center justify-between bg-[#f97316] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-heart text-xs"></i></span> HEM</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
-          <button onclick="bukaUnit('Kokurikulum')" class="w-full flex items-center justify-between bg-[#7c3aed] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+          <button data-side="Kokurikulum" onclick="bukaUnit('Kokurikulum')" class="side-nav-btn w-full flex items-center justify-between bg-[#7c3aed] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-trophy text-xs"></i></span> Kokurikulum</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
-          <button onclick="bukaUnit('PPKI')" class="w-full flex items-center justify-between bg-[#0d9488] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+          <button data-side="PPKI" onclick="bukaUnit('PPKI')" class="side-nav-btn w-full flex items-center justify-between bg-[#0d9488] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-wheelchair text-xs"></i></span> PPKI</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
@@ -164,146 +175,199 @@
       </div>
     </aside>
 
-    <!-- KANDUNGAN KANAN -->
-    <main class="flex-1 p-3 md:p-4 space-y-4">
+    <!-- KANDUNGAN KANAN (AUTO-FIT PENUH MENGIKUT SAIZ SKRIN) -->
+    <main class="flex-1 w-full p-3 md:p-4 2xl:p-5 flex flex-col min-w-0">
 
-      <!-- BARIS 1: HERO BANNER + TARIKH HARI INI -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div class="xl:col-span-8 relative rounded-2xl overflow-hidden shadow-md border border-blue-100 bg-white min-h-[168px] flex items-center">
-          <img id="heroSchoolImg" src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80"
-               class="absolute right-0 top-0 h-full w-3/5 object-cover" alt="Bangunan Sekolah">
-          <div class="hero-curve absolute inset-0"></div>
-          <div class="relative z-10 pl-8 pr-4 py-5 max-w-[68%]">
-            <div class="font-script text-2xl md:text-3xl text-[#1045a1] leading-none">Selamat Datang ke</div>
-            <h2 id="heroNamaSekolah" class="text-2xl md:text-3xl font-extrabold text-[#0b2c6b] tracking-tight mt-0.5">SMK SUNGAI BAYOR</h2>
-            <div id="heroMoto" class="inline-block mt-2 bg-gradient-to-r from-yellow-300 via-yellow-200 to-transparent px-3 py-1 rounded-l-md text-xs md:text-sm font-bold italic text-[#0b2c6b]">
-              Ilmu • Disiplin • Kecemerlangan
-            </div>
-          </div>
-          <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow"></span>
-            <span class="w-2 h-2 rounded-full bg-white/80"></span>
-            <span class="w-2 h-2 rounded-full bg-white/80"></span>
-            <span class="w-2 h-2 rounded-full bg-white/80"></span>
-          </div>
-        </div>
+      <!-- ==================== PAPARAN 1: DASHBOARD UTAMA ==================== -->
+      <div id="paparanUtama" class="flex-1 flex flex-col gap-3.5 2xl:gap-4">
 
-        <div class="xl:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col justify-between">
-          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between font-bold text-sm">
-            <span class="flex items-center gap-2"><i class="fa-regular fa-calendar-days"></i> Tarikh Hari Ini</span>
-            <i class="fa-solid fa-calendar-week opacity-80"></i>
-          </div>
-          <div class="grid grid-cols-2 divide-x divide-slate-200 py-4 px-2 text-center bg-white flex-1 items-center">
-            <div>
-              <div id="hariIniNama" class="text-xs font-bold text-slate-500">Hari Ini</div>
-              <div id="hariIniTarikh" class="text-lg font-extrabold text-[#0b2c6b]">--</div>
-            </div>
-            <div>
-              <div id="esokNama" class="text-xs font-bold text-slate-500">Esok</div>
-              <div id="esokTarikh" class="text-base font-extrabold text-[#0b2c6b]">--</div>
-              <div class="text-[11px] font-semibold text-blue-600">(Esok)</div>
-            </div>
-          </div>
-          <div id="txtKataHikmah" class="bg-[#fde047] text-[#0b2c6b] text-center py-2 px-3 text-xs font-bold italic">
-            “Usaha hari ini, kejayaan esok”
-          </div>
-        </div>
-      </div>
-
-      <!-- BARIS 2: PENGUMUMAN TERKINI + PAUTAN PANTAS -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div class="xl:col-span-8 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
-          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-bullhorn"></i> Pengumuman Terkini</span>
-            <button onclick="bukaModal('modalPengumuman')" class="bg-white/95 text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
-              Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
-            </button>
-          </div>
-          <div id="senaraiPengumuman" class="divide-y divide-slate-100 p-2">
-            <div class="p-4 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuatkan pengumuman...</div>
-          </div>
-        </div>
-
-        <div class="xl:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
-          <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2">
-            <i class="fa-solid fa-star text-yellow-300"></i> Pautan Pantas
-          </div>
-          <div id="gridPautanPantas" class="grid grid-cols-3 gap-2.5 p-3"></div>
-        </div>
-      </div>
-
-      <!-- BARIS 3: RETEN SEKOLAH + PENCAPAIAN + KALENDAR AKTIVITI -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
-          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-chart-simple"></i> Reten Sekolah</span>
-            <span id="badgeJumlahMurid" class="bg-blue-800/80 border border-blue-300/40 text-xs font-bold px-2.5 py-0.5 rounded-full">Jumlah: 0</span>
-          </div>
-          <div class="p-3 flex-1 flex flex-col justify-between">
-            <div>
-              <div id="txtTajukReten" class="text-center font-extrabold text-xs text-[#0b2c6b] mb-2">Reten Sebayu 2026</div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-[11px] text-left border-collapse">
-                  <thead>
-                    <tr class="bg-blue-50 text-[#0b2c6b] border-y border-blue-100">
-                      <th class="py-1.5 px-1">Ting.</th>
-                      <th class="py-1.5 px-1">Kelas</th>
-                      <th class="py-1.5 px-1 text-center">LM</th>
-                      <th class="py-1.5 px-1 text-center">PM</th>
-                      <th class="py-1.5 px-1 text-center">LL</th>
-                      <th class="py-1.5 px-1 text-center">PL</th>
-                      <th class="py-1.5 px-1 text-center">P</th>
-                      <th class="py-1.5 px-1 text-center font-extrabold">Jumlah</th>
-                    </tr>
-                  </thead>
-                  <tbody id="jadualReten" class="divide-y divide-slate-100"></tbody>
-                </table>
+        <!-- BARIS 1: HERO BANNER + TARIKH HARI INI -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 2xl:gap-4 shrink-0">
+          <div class="xl:col-span-8 relative rounded-2xl overflow-hidden shadow-md border border-blue-100 bg-white min-h-[160px] 2xl:min-h-[195px] flex items-center">
+            <img id="heroSchoolImg" src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80"
+                 class="absolute right-0 top-0 h-full w-3/5 object-cover" alt="Bangunan Sekolah">
+            <div class="hero-curve absolute inset-0"></div>
+            <div class="relative z-10 pl-8 pr-4 py-5 max-w-[68%]">
+              <div class="font-script text-2xl md:text-3xl 2xl:text-4xl text-[#1045a1] leading-none">Selamat Datang ke</div>
+              <h2 id="heroNamaSekolah" class="text-2xl md:text-3xl 2xl:text-4xl font-extrabold text-[#0b2c6b] tracking-tight mt-0.5">SMK SUNGAI BAYOR</h2>
+              <div id="heroMoto" class="inline-block mt-2 bg-gradient-to-r from-yellow-300 via-yellow-200 to-transparent px-3 py-1 rounded-l-md text-xs md:text-sm 2xl:text-base font-bold italic text-[#0b2c6b]">
+                Ilmu • Disiplin • Kecemerlangan
               </div>
             </div>
-            <div class="mt-3">
-              <button onclick="bukaModal('modalReten')" class="bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow transition">
-                <i class="fa-solid fa-file-lines mr-1"></i> Laporan Lengkap <i class="fa-solid fa-chevron-right text-[10px]"></i>
-              </button>
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow"></span>
+              <span class="w-2 h-2 rounded-full bg-white/80"></span>
+              <span class="w-2 h-2 rounded-full bg-white/80"></span>
+              <span class="w-2 h-2 rounded-full bg-white/80"></span>
             </div>
           </div>
-        </div>
 
-        <div class="lg:col-span-3 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
-          <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm flex items-center gap-2">
-            <i class="fa-solid fa-trophy text-yellow-300"></i> Pencapaian
-          </div>
-          <div class="tahniah-bg p-4 flex-1 flex flex-col justify-center">
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-14 h-14 rounded-full bg-yellow-400/20 border-2 border-yellow-400 flex items-center justify-center shrink-0 shadow">
-                <i class="fa-solid fa-trophy text-3xl text-yellow-500 drop-shadow"></i>
+          <div class="xl:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col justify-between">
+            <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between font-bold text-sm 2xl:text-base">
+              <span class="flex items-center gap-2"><i class="fa-regular fa-calendar-days"></i> Tarikh Hari Ini</span>
+              <i class="fa-solid fa-calendar-week opacity-80"></i>
+            </div>
+            <div class="grid grid-cols-2 divide-x divide-slate-200 py-4 px-2 text-center bg-white flex-1 items-center">
+              <div>
+                <div id="hariIniNama" class="text-xs 2xl:text-sm font-bold text-slate-500">Hari Ini</div>
+                <div id="hariIniTarikh" class="text-lg 2xl:text-2xl font-extrabold text-[#0b2c6b]">--</div>
               </div>
               <div>
-                <div class="font-script text-3xl text-[#0b2c6b] leading-none">Tahniah!</div>
-                <div class="text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Atas kejayaan<br><span id="txtPencapaianSekolah">SMK Sungai Bayor</span></div>
+                <div id="esokNama" class="text-xs 2xl:text-sm font-bold text-slate-500">Esok</div>
+                <div id="esokTarikh" class="text-base 2xl:text-xl font-extrabold text-[#0b2c6b]">--</div>
+                <div class="text-[11px] font-semibold text-blue-600">(Esok)</div>
               </div>
             </div>
-            <ul id="senaraiPencapaian" class="space-y-1.5 text-xs font-bold text-slate-700"></ul>
+            <div id="txtKataHikmah" class="bg-[#fde047] text-[#0b2c6b] text-center py-2 px-3 text-xs 2xl:text-sm font-bold italic">
+              “Usaha hari ini, kejayaan esok”
+            </div>
           </div>
         </div>
 
-        <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
-          <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-sm flex items-center gap-2"><i class="fa-regular fa-calendar"></i> Kalendar Aktiviti</span>
-            <button onclick="bukaModal('modalKalendar')" class="bg-[#facc15] text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
-              Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
-            </button>
+        <!-- BARIS 2: PENGUMUMAN TERKINI + PAUTAN PANTAS -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 2xl:gap-4 flex-1">
+          <div class="xl:col-span-8 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+            <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between shrink-0">
+              <span class="font-bold text-sm 2xl:text-base flex items-center gap-2"><i class="fa-solid fa-bullhorn"></i> Pengumuman Terkini</span>
+              <button onclick="bukaModal('modalPengumuman')" class="bg-white/95 text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
+                Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+            <div id="senaraiPengumuman" class="divide-y divide-slate-100 p-2.5 flex-1 flex flex-col justify-center">
+              <div class="p-4 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuatkan pengumuman...</div>
+            </div>
           </div>
-          <div id="senaraiKalendar" class="divide-y divide-slate-100 p-2.5 flex-1">
-            <div class="p-4 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyegerak Google Calendar...</div>
+
+          <div class="xl:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+            <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm 2xl:text-base flex items-center gap-2 shrink-0">
+              <i class="fa-solid fa-star text-yellow-300"></i> Pautan Pantas
+            </div>
+            <div id="gridPautanPantas" class="grid grid-cols-3 gap-2.5 p-3 flex-1 items-stretch"></div>
+          </div>
+        </div>
+
+        <!-- BARIS 3: RETEN SEKOLAH + PENCAPAIAN + KALENDAR AKTIVITI -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 2xl:gap-4 flex-1">
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+            <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between shrink-0">
+              <span class="font-bold text-sm 2xl:text-base flex items-center gap-2"><i class="fa-solid fa-chart-simple"></i> Reten Sekolah</span>
+              <span id="badgeJumlahMurid" class="bg-blue-800/80 border border-blue-300/40 text-xs font-bold px-2.5 py-0.5 rounded-full">Jumlah: 0</span>
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between">
+              <div>
+                <div id="txtTajukReten" class="text-center font-extrabold text-xs 2xl:text-sm text-[#0b2c6b] mb-2">Reten Sebayu 2026</div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-[11px] 2xl:text-xs text-left border-collapse">
+                    <thead>
+                      <tr class="bg-blue-50 text-[#0b2c6b] border-y border-blue-100">
+                        <th class="py-1.5 px-1">Ting.</th>
+                        <th class="py-1.5 px-1">Kelas</th>
+                        <th class="py-1.5 px-1 text-center">LM</th>
+                        <th class="py-1.5 px-1 text-center">PM</th>
+                        <th class="py-1.5 px-1 text-center">LL</th>
+                        <th class="py-1.5 px-1 text-center">PL</th>
+                        <th class="py-1.5 px-1 text-center">P</th>
+                        <th class="py-1.5 px-1 text-center font-extrabold">Jumlah</th>
+                      </tr>
+                    </thead>
+                    <tbody id="jadualReten" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="mt-3">
+                <button onclick="bukaModal('modalReten')" class="bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow transition">
+                  <i class="fa-solid fa-file-lines mr-1"></i> Laporan Lengkap <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+            <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm 2xl:text-base flex items-center gap-2 shrink-0">
+              <i class="fa-solid fa-trophy text-yellow-300"></i> Pencapaian
+            </div>
+            <div class="tahniah-bg p-4 flex-1 flex flex-col justify-center">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-14 h-14 2xl:w-16 2xl:h-16 rounded-full bg-yellow-400/20 border-2 border-yellow-400 flex items-center justify-center shrink-0 shadow">
+                  <i class="fa-solid fa-trophy text-3xl text-yellow-500 drop-shadow"></i>
+                </div>
+                <div>
+                  <div class="font-script text-3xl 2xl:text-4xl text-[#0b2c6b] leading-none">Tahniah!</div>
+                  <div class="text-[11px] 2xl:text-xs font-bold text-slate-600 leading-tight mt-0.5">Atas kejayaan<br><span id="txtPencapaianSekolah">SMK Sungai Bayor</span></div>
+                </div>
+              </div>
+              <ul id="senaraiPencapaian" class="space-y-2 text-xs 2xl:text-sm font-bold text-slate-700"></ul>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
+            <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between shrink-0">
+              <span class="font-bold text-sm 2xl:text-base flex items-center gap-2"><i class="fa-regular fa-calendar"></i> Kalendar Aktiviti</span>
+              <button onclick="bukaModal('modalKalendar')" class="bg-[#facc15] text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
+                Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+            <div id="senaraiKalendar" class="divide-y divide-slate-100 p-3 flex-1 flex flex-col justify-center">
+              <div class="p-4 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyegerak Google Calendar...</div>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- ==================== PAPARAN 2: PENEROKA SUBFOLDER GOOGLE DRIVE UNIT ==================== -->
+      <div id="paparanDriveUnit" class="hidden flex-1 flex flex-col bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+        <div id="driveHeaderBar" class="card-header-blue text-white px-4 md:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-3">
+            <button onclick="bukaUnit('Utama')" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+              <i class="fa-solid fa-arrow-left mr-1"></i> Utama
+            </button>
+            <div>
+              <div class="text-sm md:text-base font-extrabold flex items-center gap-2">
+                <i class="fa-brands fa-google-drive text-yellow-300"></i>
+                <span id="driveUnitTajuk">Folder Unit</span>
+              </div>
+              <div id="driveUnitDesc" class="text-[11px] text-blue-100">Subfolder rasmi Google Drive sekolah</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="driveAdminTools" class="hidden flex items-center gap-1.5">
+              <button onclick="ciptaSubfolderBaru()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow transition">
+                <i class="fa-solid fa-folder-plus mr-1"></i> Subfolder Baharu
+              </button>
+              <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-[#0b2c6b] text-xs font-bold px-3 py-1.5 rounded-lg shadow transition">
+                <i class="fa-solid fa-upload mr-1"></i> Muat Naik Fail
+                <input type="file" class="hidden" onchange="muatNaikFailUnit(this)">
+              </label>
+            </div>
+            <button onclick="segarSemulaFolderSemasa()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+              <i class="fa-solid fa-rotate mr-1"></i> Muat Semula
+            </button>
+            <a id="btnBukaDiDrive" href="#" target="_blank" class="bg-[#facc15] hover:bg-yellow-300 text-[#0b2c6b] text-xs font-extrabold px-3.5 py-1.5 rounded-lg shadow transition">
+              <i class="fa-solid fa-up-right-from-square mr-1"></i> Buka di Google Drive
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-slate-600">
+          <div id="driveBreadcrumbs" class="flex flex-wrap items-center gap-1.5"></div>
+          <span id="driveStatCount" class="text-[11px] text-slate-500 shrink-0"></span>
+        </div>
+
+        <div id="driveContentArea" class="p-4 md:p-5 flex-1 overflow-y-auto space-y-5">
+          <div class="py-12 text-center text-slate-400 text-sm">
+            <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
+            <div>Membuka subfolder Google Drive...</div>
+          </div>
+        </div>
+      </div>
+
     </main>
   </div>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="bg-[#0a2e73] text-white mt-auto border-t-2 border-yellow-400">
-    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-col md:flex-row items-center justify-between gap-2 text-xs">
+  <!-- ==================== FOOTER (FULL WIDTH) ==================== -->
+  <footer class="bg-[#0a2e73] text-white mt-auto border-t-2 border-yellow-400 w-full shrink-0">
+    <div class="w-full px-4 lg:px-6 py-2.5 flex flex-col md:flex-row items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center justify-center gap-2 text-blue-100">
         <span id="ftrNamaSekolah" class="font-bold text-white">SMK Sungai Bayor</span>
         <span>|</span>
@@ -356,23 +420,43 @@
       </div>
 
       <div class="bg-slate-100 border-b border-slate-200 px-3 py-2 flex flex-wrap gap-1.5 text-xs font-bold">
-        <button onclick="tukarTabAdmin('tabTetapan')" class="adm-tab bg-[#1045a1] text-white px-3 py-1.5 rounded-lg" data-tab="tabTetapan">1. Tetapan, Header & Kalendar</button>
-        <button onclick="tukarTabAdmin('tabPengumuman')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPengumuman">2. Pengumuman</button>
-        <button onclick="tukarTabAdmin('tabPautan')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPautan">3. Pautan Pantas</button>
-        <button onclick="tukarTabAdmin('tabReten')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabReten">4. Reten Sekolah</button>
-        <button onclick="tukarTabAdmin('tabPencapaian')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPencapaian">5. Pencapaian</button>
-        <button onclick="tukarTabAdmin('tabUnit')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabUnit">6. Menu Unit</button>
+        <button onclick="tukarTabAdmin('tabTetapan')" class="adm-tab bg-[#1045a1] text-white px-3 py-1.5 rounded-lg" data-tab="tabTetapan">1. Kalendar, Header & Tetapan</button>
+        <button onclick="tukarTabAdmin('tabUnit')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabUnit">2. Folder Drive Unit</button>
+        <button onclick="tukarTabAdmin('tabPengumuman')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPengumuman">3. Pengumuman</button>
+        <button onclick="tukarTabAdmin('tabPautan')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPautan">4. Pautan Pantas</button>
+        <button onclick="tukarTabAdmin('tabReten')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabReten">5. Reten Sekolah</button>
+        <button onclick="tukarTabAdmin('tabPencapaian')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPencapaian">6. Pencapaian</button>
         <button onclick="tukarTabAdmin('tabPelawat')" class="adm-tab bg-white text-slate-700 px-3 py-1.5 rounded-lg border" data-tab="tabPelawat">7. Rekod Pelawat</button>
       </div>
 
       <div class="p-4 md:p-5 overflow-y-auto flex-1 text-xs md:text-sm space-y-5">
+
+        <!-- TAB 1: TUKAR CALENDAR ID, HEADER & TETAPAN -->
         <div id="tabTetapan" class="adm-pane space-y-5">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-amber-950 flex items-center gap-2">
+                <i class="fa-regular fa-calendar-check text-amber-600 text-base"></i> Tukar Google Calendar ID (Takwim Sekolah)
+              </h3>
+              <span id="badgeKalendarSemasa" class="text-[11px] font-bold bg-amber-200/80 text-amber-900 px-2.5 py-0.5 rounded-full">Kalendar Aktif: -</span>
+            </div>
+            <p class="text-[11px] text-amber-900/90">
+              Masukkan <b>Calendar ID</b> takwim sekolah (cth: <code>c_xxxx@group.calendar.google.com</code> atau emel kalendar rasmi). Pastikan kalendar tersebut telah dikongsi (<i>Share &gt; See all event details</i>) dengan akaun pembina Apps Script.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="admCalId" type="text" placeholder="Contoh: takwim.smksb@gmail.com atau c_xxxx@group.calendar.google.com" class="flex-1 border border-amber-400 rounded-lg px-3 py-2 bg-white font-semibold">
+              <button type="button" onclick="ujiKalendar()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 font-bold px-3.5 py-2 rounded-lg shrink-0">Uji Sambungan</button>
+              <button type="button" onclick="simpanKalendarSahaja()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-lg shadow shrink-0">Simpan &amp; Tukar Kalendar</button>
+            </div>
+            <div id="statusKalendarUji" class="text-xs font-bold text-amber-900"></div>
+          </div>
+
           <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
-            <h3 class="font-extrabold text-[#0b2c6b] flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Muat Naik Header, Logo & Gambar Sekolah (Terus ke Google Drive)</h3>
+            <h3 class="font-extrabold text-[#0b2c6b] flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Muat Naik Header, Logo &amp; Gambar Sekolah (Terus ke Google Drive)</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div class="bg-white p-3 rounded-lg border border-blue-100">
                 <label class="block font-bold text-slate-700 mb-1">1. Header Atas Sekolah</label>
-                <input type="file" accept="image/*" onchange="muatNaikGambar(this, 'URL_HEADER_SEKOLAH', 1400)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold hover:file:bg-blue-700">
+                <input type="file" accept="image/*" onchange="muatNaikGambar(this, 'URL_HEADER_SEKOLAH', 1600)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold hover:file:bg-blue-700">
                 <p class="text-[11px] text-slate-500 mt-1">Pilih Mod Header "Banner Penuh" di bawah jika anda muat naik banner rekaan lengkap.</p>
               </div>
               <div class="bg-white p-3 rounded-lg border border-blue-100">
@@ -389,15 +473,6 @@
               </div>
             </div>
             <div id="statusUpload" class="hidden text-xs font-bold p-2 rounded-lg"></div>
-          </div>
-
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
-            <h3 class="font-extrabold text-amber-900 flex items-center gap-2"><i class="fa-regular fa-calendar-check"></i> Sambungan Google Calendar Takwim Sekolah</h3>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="admCalId" type="text" placeholder="primary atau xxx@group.calendar.google.com" class="flex-1 border border-amber-300 rounded-lg px-3 py-2 bg-white">
-              <button type="button" onclick="ujiKalendar()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-lg shrink-0">Uji Sambungan Kalendar</button>
-            </div>
-            <div id="statusKalendarUji" class="text-xs font-semibold text-amber-900"></div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -422,6 +497,22 @@
           </button>
         </div>
 
+        <!-- TAB 2: FOLDER GOOGLE DRIVE UNIT -->
+        <div id="tabUnit" class="adm-pane hidden space-y-4">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-[#0b2c6b]">Folder Google Drive 5 Unit Utama</div>
+              <div class="text-[11px] text-slate-600">Setiap unit mempunyai subfolder Google Drive tersendiri yang dibuka terus di dalam portal.</div>
+            </div>
+            <button onclick="janaAutoSubfolder()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto-Jana 5 Subfolder Drive
+            </button>
+          </div>
+          <div id="admFormUnit" class="space-y-2.5"></div>
+          <button onclick="simpanMenuUnit()" class="bg-[#1045a1] hover:bg-[#0b2c6b] text-white font-bold px-5 py-2 rounded-xl shadow">Simpan Pautan Folder Unit</button>
+        </div>
+
+        <!-- TAB 3: PENGUMUMAN -->
         <div id="tabPengumuman" class="adm-pane hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
             <div class="md:col-span-4"><label class="block font-bold mb-1">Tajuk Pengumuman</label><input id="inPTajuk" class="w-full border rounded-lg px-2.5 py-1.5"></div>
@@ -442,6 +533,7 @@
           <div id="admListPengumuman" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
+        <!-- TAB 4: PAUTAN PANTAS -->
         <div id="tabPautan" class="adm-pane hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
             <div class="md:col-span-3"><label class="block font-bold mb-1">Tajuk Kad</label><input id="inLTajuk" class="w-full border rounded-lg px-2.5 py-1.5"></div>
@@ -459,6 +551,7 @@
           <div id="admListPautan" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
+        <!-- TAB 5: RETEN SEKOLAH -->
         <div id="tabReten" class="adm-pane hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border grid grid-cols-2 md:grid-cols-9 gap-2 items-end">
             <div><label class="block font-bold mb-1">Ting.</label><input id="inRTing" placeholder="T3" class="w-full border rounded-lg px-2 py-1.5"></div>
@@ -474,6 +567,7 @@
           <div id="admListReten" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
+        <!-- TAB 6: PENCAPAIAN -->
         <div id="tabPencapaian" class="adm-pane hidden space-y-4">
           <div class="flex gap-2">
             <input id="inCapai" type="text" placeholder="Contoh: Johan Inovasi Kebangsaan 2026" class="flex-1 border rounded-lg px-3 py-2">
@@ -482,12 +576,7 @@
           <div id="admListPencapaian" class="divide-y border rounded-xl overflow-hidden"></div>
         </div>
 
-        <div id="tabUnit" class="adm-pane hidden space-y-3">
-          <p class="text-slate-600">Tetapkan pautan Google Drive / Sheets / Sites bagi setiap butang unit:</p>
-          <div id="admFormUnit" class="space-y-2.5"></div>
-          <button onclick="simpanMenuUnit()" class="bg-[#1045a1] text-white font-bold px-5 py-2 rounded-xl">Simpan Pautan Unit</button>
-        </div>
-
+        <!-- TAB 7: REKOD PELAWAT -->
         <div id="tabPelawat" class="adm-pane hidden">
           <div id="admListPelawat" class="overflow-x-auto">Memuatkan rekod pelawat...</div>
         </div>
@@ -543,36 +632,78 @@
   </div>
 
   <script>
+    const CACHE_KEY = 'PORTAL_SMKSB_CACHE_V2';
     let DATA_GLOBAL = null;
     let ADMIN_AUTH = null;
+    let UNIT_SEMASA = 'Utama';
+    let DRIVE_STACK = [];
+    let DRIVE_DATA_SEMASA = null;
+    const DRIVE_CACHE = {};
+
+    const WARNA_UNIT = {
+      Pentadbiran: 'bg-[#2563eb]',
+      Kurikulum: 'bg-[#16a34a]',
+      HEM: 'bg-[#f97316]',
+      Kokurikulum: 'bg-[#7c3aed]',
+      PPKI: 'bg-[#0d9488]'
+    };
 
     function esc(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    // Penghubung Dwi-Mod (Automatik kesan sama ada berjalan dalam Google Apps Script atau GitHub Pages)
-    function panggilAPI(action, payload = {}, auth = null) {
-      return new Promise((resolve, reject) => {
-        if (typeof google !== 'undefined' && google.script && google.script.run) {
+    function paparToast(mesej, jenis = 'ok') {
+      const box = document.getElementById('toastBox');
+      const warna = jenis === 'ralat' ? 'bg-red-600' : jenis === 'info' ? 'bg-blue-700' : 'bg-emerald-600';
+      const ikon = jenis === 'ralat' ? 'fa-circle-exclamation' : jenis === 'info' ? 'fa-circle-info' : 'fa-circle-check';
+      box.className = `fixed bottom-5 right-5 z-[99] max-w-sm px-4 py-3 rounded-xl shadow-2xl text-white text-xs md:text-sm font-bold flex items-center gap-2.5 ${warna}`;
+      box.innerHTML = `<i class="fa-solid ${ikon}"></i><span>${esc(mesej)}</span>`;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+    }
+
+    function setStatusSync(mod, teks) {
+      const dot = document.getElementById('dotSync');
+      const lbl = document.getElementById('lblSync');
+      if (!dot || !lbl) return;
+      lbl.textContent = teks;
+      dot.className = mod === 'ok'
+        ? 'w-2 h-2 rounded-full bg-emerald-400'
+        : mod === 'ralat'
+          ? 'w-2 h-2 rounded-full bg-red-400'
+          : 'w-2 h-2 rounded-full bg-yellow-300 animate-pulse';
+    }
+
+    async function panggilAPI(action, payload = {}, auth = null, percubaan = 2) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
           google.script.run
             .withSuccessHandler(resolve)
             .withFailureHandler(reject)
             .handleApiCall(action, auth, payload);
-        } else {
-          if (!WEB_APP_URL || WEB_APP_URL.includes('TAMPAL_WEB_APP_URL')) {
-            return reject(new Error('Sila tampal pautan Web App URL Google Apps Script pada baris ke-5 fail index.html.'));
-          }
-          fetch(WEB_APP_URL, {
+        });
+      }
+      if (!WEB_APP_URL || WEB_APP_URL.includes('TAMPAL_WEB_APP_URL')) {
+        throw new Error('Sila tampal Web App URL Google Apps Script pada baris ke-5 fail index.html.');
+      }
+      let ralatAkhir;
+      for (let i = 0; i <= percubaan; i++) {
+        try {
+          const res = await fetch(WEB_APP_URL, {
             method: 'POST',
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action, auth, payload })
-          })
-          .then(res => res.json())
-          .then(resolve)
-          .catch(reject);
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } catch (err) {
+          ralatAkhir = err;
+          if (i < percubaan) await new Promise(r => setTimeout(r, 700));
         }
-      });
+      }
+      throw ralatAkhir;
     }
 
     function paparTarikhSemasa() {
@@ -587,19 +718,34 @@
       document.getElementById('esokTarikh').textContent = `${esok.getDate()} ${bulanBM[esok.getMonth()]} ${esok.getFullYear()}`;
     }
 
-    function muatDataDashboard() {
+    function muatDataDashboard(paparNotif = false) {
+      setStatusSync('loading', 'Menyegerak...');
       panggilAPI('getDashboardData')
-        .then(renderDashboard)
+        .then(data => {
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+          renderDashboard(data);
+          setStatusSync('ok', 'Live • ' + (data.dikemasKini || 'Terkini'));
+          if (paparNotif) paparToast('Data pangkalan data berjaya disegerakkan.');
+        })
         .catch(err => {
-          const msg = `<div class="p-3 text-xs text-red-600 font-semibold">${esc(err.message)}</div>`;
-          document.getElementById('senaraiPengumuman').innerHTML = msg;
-          document.getElementById('senaraiKalendar').innerHTML = msg;
+          setStatusSync('ralat', 'Ralat Sambungan');
+          if (!DATA_GLOBAL) {
+            const msg = `<div class="p-3 text-xs text-red-600 font-semibold">${esc(err.message)}</div>`;
+            document.getElementById('senaraiPengumuman').innerHTML = msg;
+            document.getElementById('senaraiKalendar').innerHTML = msg;
+          } else {
+            paparToast('Gagal segerak pelayan: ' + err.message, 'ralat');
+          }
         });
     }
 
     window.onload = function () {
       paparTarikhSemasa();
-      muatDataDashboard();
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) renderDashboard(JSON.parse(cached));
+      } catch (e) {}
+      muatDataDashboard(false);
     };
 
     function renderDashboard(data) {
@@ -669,10 +815,10 @@
               <span class="w-6 h-6 rounded-full ${st.bg} text-white flex items-center justify-center shrink-0 text-[11px]">
                 <i class="fa-solid ${st.ic}"></i>
               </span>
-              <span class="text-xs md:text-sm font-semibold text-slate-700 truncate">${esc(item.tajuk)}</span>
+              <span class="text-xs md:text-sm 2xl:text-[15px] font-semibold text-slate-700 truncate">${esc(item.tajuk)}</span>
               ${item.baru ? '<span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">Baru</span>' : ''}
             </div>
-            <span class="text-[11px] font-semibold text-slate-500 shrink-0">${esc(item.tarikh)}</span>
+            <span class="text-[11px] 2xl:text-xs font-semibold text-slate-500 shrink-0">${esc(item.tarikh)}</span>
           </a>`;
       }).join('') || '<div class="p-4 text-center text-xs text-slate-400">Tiada pengumuman.</div>';
 
@@ -691,8 +837,8 @@
       };
       document.getElementById('gridPautanPantas').innerHTML = list.map(p => `
         <a href="${esc(p.pautan)}" target="_blank" class="${tema[p.warna] || tema.blue} rounded-xl p-2.5 flex flex-col items-center justify-center text-center transition shadow-sm min-h-[78px]">
-          <i class="fa-solid ${esc(p.ikon)} text-xl mb-1.5"></i>
-          <span class="text-[10px] font-bold leading-tight">${esc(p.tajuk)}</span>
+          <i class="fa-solid ${esc(p.ikon)} text-xl 2xl:text-2xl mb-1.5"></i>
+          <span class="text-[10px] 2xl:text-xs font-bold leading-tight">${esc(p.tajuk)}</span>
         </a>`).join('');
     }
 
@@ -745,7 +891,7 @@
             <span class="text-[10px] font-bold uppercase">${esc(ev.bulan)}</span>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-extrabold text-[#0b2c6b] truncate" title="${esc(ev.tajuk)}">${esc(ev.tajuk)}</div>
+            <div class="text-xs 2xl:text-sm font-extrabold text-[#0b2c6b] truncate" title="${esc(ev.tajuk)}">${esc(ev.tajuk)}</div>
             <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 mt-0.5">
               <span><i class="fa-regular fa-clock text-blue-600 mr-1"></i>${esc(ev.masa)}</span>
               <span class="truncate"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i>${esc(ev.lokasi)}</span>
@@ -757,28 +903,242 @@
       document.getElementById('modalKalendarIsi').innerHTML = bina(list);
     }
 
-    function tapisCarian() {
-      if (!DATA_GLOBAL) return;
-      const q = document.getElementById('inputCarian').value.toLowerCase().trim();
-      renderPengumuman(DATA_GLOBAL.pengumuman.filter(x => x.tajuk.toLowerCase().includes(q)));
-      renderPautan(DATA_GLOBAL.pautanPantas.filter(x => x.tajuk.toLowerCase().includes(q)));
-      if (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.senarai) {
-        renderKalendar({ ralat: null, senarai: DATA_GLOBAL.aktiviti.senarai.filter(x => x.tajuk.toLowerCase().includes(q) || x.lokasi.toLowerCase().includes(q)) });
-      }
+    // ==================== PENEROKA SUBFOLDER GOOGLE DRIVE (AUTO BUKA) ====================
+    function kemasKiniHighlightMenu(nama) {
+      document.querySelectorAll('.top-nav-btn').forEach(btn => {
+        const aktif = btn.dataset.nav === nama;
+        btn.className = aktif
+          ? 'top-nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#facc15] text-[#0b2c6b] font-bold shadow transition'
+          : 'top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition';
+      });
+      document.querySelectorAll('.side-nav-btn').forEach(btn => {
+        btn.classList.toggle('unit-active-ring', btn.dataset.side === nama);
+      });
     }
 
     function bukaUnit(nama) {
+      UNIT_SEMASA = nama;
+      kemasKiniHighlightMenu(nama);
+      document.getElementById('inputCarian').value = '';
+
       if (nama === 'Utama') {
-        document.getElementById('inputCarian').value = '';
+        document.getElementById('paparanDriveUnit').classList.add('hidden');
+        document.getElementById('paparanUtama').classList.remove('hidden');
         tapisCarian();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+
       const info = DATA_GLOBAL && DATA_GLOBAL.menuUnit ? DATA_GLOBAL.menuUnit[nama] : null;
-      if (info && info.pautan && info.pautan !== '#') {
-        window.open(info.pautan, '_blank');
-      } else {
-        alert(`Pautan bagi unit ${nama} belum ditetapkan. Log masuk Master Admin > Menu Unit untuk mengemas kini.`);
+      document.getElementById('paparanUtama').classList.add('hidden');
+      document.getElementById('paparanDriveUnit').classList.remove('hidden');
+      document.getElementById('driveHeaderBar').className = `${WARNA_UNIT[nama] || 'card-header-blue'} text-white px-4 md:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0`;
+      document.getElementById('driveUnitTajuk').textContent = 'Folder Google Drive: ' + nama;
+      document.getElementById('driveUnitDesc').textContent = (info && info.penerangan) ? info.penerangan : 'Subfolder rasmi Google Drive sekolah';
+      document.getElementById('driveAdminTools').classList.toggle('hidden', !ADMIN_AUTH);
+
+      const fid = (info && info.folderId) ? info.folderId : (info && info.pautan ? info.pautan : '');
+      if (!fid || fid === '#') {
+        document.getElementById('driveContentArea').innerHTML = `
+          <div class="py-10 text-center text-slate-500 text-sm">
+            Folder unit <b>${esc(nama)}</b> sedang dijana. Klik <b>Muat Semula</b> atau log masuk Master Admin &gt; Folder Drive Unit.
+          </div>`;
+        return;
+      }
+
+      DRIVE_STACK = [{ id: fid, nama: nama }];
+      muatIsiFolderDrive(fid, false);
+    }
+
+    function muatIsiFolderDrive(folderId, paksaSegar = false) {
+      renderBreadcrumbs();
+      const area = document.getElementById('driveContentArea');
+
+      if (!paksaSegar && DRIVE_CACHE[folderId]) {
+        DRIVE_DATA_SEMASA = DRIVE_CACHE[folderId];
+        renderIsiFolderDrive(DRIVE_DATA_SEMASA);
+        return;
+      }
+
+      area.innerHTML = `
+        <div class="py-12 text-center text-slate-400 text-sm">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
+          <div>Membuka subfolder Google Drive...</div>
+        </div>`;
+
+      panggilAPI('bacaIsiFolderDrive', { folderId }).then(res => {
+        if (!res.ok) {
+          area.innerHTML = `<div class="p-6 text-center text-red-600 font-bold text-sm">${esc(res.mesej)}</div>`;
+          return;
+        }
+        DRIVE_CACHE[folderId] = res;
+        DRIVE_DATA_SEMASA = res;
+        renderIsiFolderDrive(res);
+      }).catch(err => {
+        area.innerHTML = `<div class="p-6 text-center text-red-600 font-bold text-sm">Ralat sambungan Drive: ${esc(err.message)}</div>`;
+      });
+    }
+
+    function bukaSubfolder(id, nama) {
+      DRIVE_STACK.push({ id, nama });
+      document.getElementById('inputCarian').value = '';
+      muatIsiFolderDrive(id, false);
+    }
+
+    function pergiBreadcrumb(idx) {
+      DRIVE_STACK = DRIVE_STACK.slice(0, idx + 1);
+      const target = DRIVE_STACK[DRIVE_STACK.length - 1];
+      document.getElementById('inputCarian').value = '';
+      muatIsiFolderDrive(target.id, false);
+    }
+
+    function segarSemulaFolderSemasa() {
+      if (!DRIVE_STACK.length) return;
+      const target = DRIVE_STACK[DRIVE_STACK.length - 1];
+      delete DRIVE_CACHE[target.id];
+      muatIsiFolderDrive(target.id, true);
+    }
+
+    function renderBreadcrumbs() {
+      const bc = document.getElementById('driveBreadcrumbs');
+      bc.innerHTML = DRIVE_STACK.map((item, idx) => {
+        const akhir = idx === DRIVE_STACK.length - 1;
+        return `
+          ${idx > 0 ? '<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>' : ''}
+          <button onclick="pergiBreadcrumb(${idx})" class="${akhir ? 'text-[#0b2c6b] font-extrabold' : 'text-blue-600 hover:underline'} flex items-center gap-1">
+            ${idx === 0 ? '<i class="fa-solid fa-folder-open text-amber-500"></i>' : ''} ${esc(item.nama)}
+          </button>`;
+      }).join('');
+    }
+
+    function ikonFailDrive(mime) {
+      const m = String(mime || '').toLowerCase();
+      if (m.includes('pdf')) return { ic: 'fa-file-pdf', col: 'text-red-500 bg-red-50' };
+      if (m.includes('spreadsheet') || m.includes('excel') || m.includes('sheet')) return { ic: 'fa-file-excel', col: 'text-emerald-600 bg-emerald-50' };
+      if (m.includes('document') || m.includes('word')) return { ic: 'fa-file-word', col: 'text-blue-600 bg-blue-50' };
+      if (m.includes('presentation') || m.includes('powerpoint')) return { ic: 'fa-file-powerpoint', col: 'text-orange-500 bg-orange-50' };
+      if (m.includes('image')) return { ic: 'fa-file-image', col: 'text-purple-600 bg-purple-50' };
+      if (m.includes('video')) return { ic: 'fa-file-video', col: 'text-pink-600 bg-pink-50' };
+      return { ic: 'fa-file-lines', col: 'text-slate-600 bg-slate-100' };
+    }
+
+    function renderIsiFolderDrive(data, kataKunci = '') {
+      const area = document.getElementById('driveContentArea');
+      if (data.folder && data.folder.url) {
+        document.getElementById('btnBukaDiDrive').href = data.folder.url;
+      }
+
+      const q = kataKunci.toLowerCase().trim();
+      const folders = (data.folders || []).filter(f => f.nama.toLowerCase().includes(q));
+      const files = (data.files || []).filter(f => f.nama.toLowerCase().includes(q));
+      document.getElementById('driveStatCount').textContent = `${folders.length} Subfolder • ${files.length} Fail`;
+
+      if (!folders.length && !files.length) {
+        area.innerHTML = `
+          <div class="py-14 text-center text-slate-400">
+            <i class="fa-regular fa-folder-open text-5xl mb-3 text-slate-300"></i>
+            <div class="font-bold text-slate-600">Folder ini masih kosong</div>
+            <p class="text-xs mt-1">Muat naik fail atau cipta subfolder dalam Google Drive, dan ia akan terpapar secara automatik di sini.</p>
+          </div>`;
+        return;
+      }
+
+      let html = '';
+      if (folders.length) {
+        html += `
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-folder text-amber-500"></i> Subfolder (${folders.length})
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
+              ${folders.map(f => `
+                <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaSubfolder(this.dataset.id, this.dataset.nama)" class="group text-left bg-amber-50/70 hover:bg-amber-100/90 border border-amber-200 rounded-xl p-3.5 flex items-center gap-3 transition shadow-sm hover:shadow">
+                  <div class="w-11 h-11 rounded-xl bg-amber-400/25 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-folder text-2xl"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-extrabold text-xs md:text-sm text-[#0b2c6b] truncate" title="${esc(f.nama)}">${esc(f.nama)}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Kemas kini: ${esc(f.tarikh)}</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-amber-600/70 group-hover:translate-x-0.5 transition"></i>
+                </button>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (files.length) {
+        html += `
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-file text-blue-600"></i> Dokumen &amp; Fail (${files.length})
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              ${files.map(fl => {
+                const st = ikonFailDrive(fl.mime);
+                return `
+                  <a href="${esc(fl.url)}" target="_blank" class="group bg-white hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 rounded-xl p-3 flex items-center gap-3 transition shadow-sm">
+                    <div class="w-10 h-10 rounded-lg ${st.col} flex items-center justify-center shrink-0">
+                      <i class="fa-solid ${st.ic} text-lg"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold text-xs md:text-sm text-slate-800 group-hover:text-blue-700 truncate" title="${esc(fl.nama)}">${esc(fl.nama)}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${esc(fl.saiz)} • ${esc(fl.tarikh)}</div>
+                    </div>
+                    <i class="fa-solid fa-up-right-from-square text-[11px] text-slate-400 group-hover:text-blue-600"></i>
+                  </a>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+      area.innerHTML = html;
+    }
+
+    function ciptaSubfolderBaru() {
+      if (!ADMIN_AUTH || !DRIVE_STACK.length) return;
+      const namaBaru = prompt('Masukkan nama subfolder baharu:');
+      if (!namaBaru || !namaBaru.trim()) return;
+      const target = DRIVE_STACK[DRIVE_STACK.length - 1];
+      paparToast('Mencipta subfolder dalam Google Drive...', 'info');
+      panggilAPI('ciptaSubfolderDriveAdmin', { parentId: target.id, namaBaru: namaBaru.trim() }, ADMIN_AUTH).then(res => {
+        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
+        if (res.ok) segarSemulaFolderSemasa();
+      });
+    }
+
+    function muatNaikFailUnit(input) {
+      const file = input.files[0];
+      if (!file || !ADMIN_AUTH || !DRIVE_STACK.length) return;
+      if (file.size > 15 * 1024 * 1024) return paparToast('Had saiz fail ialah 15MB bagi muat naik terus.', 'ralat');
+      const target = DRIVE_STACK[DRIVE_STACK.length - 1];
+      paparToast('Memuat naik "' + file.name + '" ke Google Drive...', 'info');
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const base64 = ev.target.result.split(',')[1];
+        panggilAPI('uploadFailKeFolderAdmin', {
+          parentId: target.id,
+          base64,
+          namaFail: file.name,
+          mime: file.type
+        }, ADMIN_AUTH).then(res => {
+          input.value = '';
+          paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
+          if (res.ok) segarSemulaFolderSemasa();
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function tapisCarian() {
+      const q = document.getElementById('inputCarian').value.toLowerCase().trim();
+      if (UNIT_SEMASA !== 'Utama' && DRIVE_DATA_SEMASA) {
+        renderIsiFolderDrive(DRIVE_DATA_SEMASA, q);
+        return;
+      }
+      if (!DATA_GLOBAL) return;
+      renderPengumuman((DATA_GLOBAL.pengumuman || []).filter(x => x.tajuk.toLowerCase().includes(q)));
+      renderPautan((DATA_GLOBAL.pautanPantas || []).filter(x => x.tajuk.toLowerCase().includes(q)));
+      if (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.senarai) {
+        renderKalendar({ ralat: null, senarai: DATA_GLOBAL.aktiviti.senarai.filter(x => x.tajuk.toLowerCase().includes(q) || x.lokasi.toLowerCase().includes(q)) });
       }
     }
 
@@ -807,9 +1167,11 @@
           document.getElementById('lblAdminSub').textContent = 'Mod Master Admin';
           document.getElementById('lblAdminTitle').textContent = 'Panel Kawalan';
           document.getElementById('icoStatusAdmin').className = 'fa-solid fa-crown text-yellow-300 text-sm';
+          document.getElementById('driveAdminTools').classList.remove('hidden');
           tutupModal('modalLoginAdmin');
           isiBorangAdmin();
           bukaModal('modalAdminPanel');
+          paparToast('Log masuk Master Admin berjaya.');
         } else {
           const err = document.getElementById('loginError');
           err.textContent = res.mesej;
@@ -817,7 +1179,7 @@
         }
       }).catch(err => {
         btn.disabled = false; btn.textContent = 'Log Masuk Panel Kawalan';
-        alert(err.message);
+        paparToast(err.message, 'ralat');
       });
     }
 
@@ -826,8 +1188,10 @@
       document.getElementById('lblAdminSub').textContent = 'Selamat Datang,';
       document.getElementById('lblAdminTitle').textContent = 'Pentadbir';
       document.getElementById('icoStatusAdmin').className = 'fa-solid fa-user text-sm';
+      document.getElementById('driveAdminTools').classList.add('hidden');
       document.getElementById('loginPass').value = '';
       tutupModal('modalAdminPanel');
+      paparToast('Anda telah log keluar daripada Mod Master Admin.', 'info');
     }
 
     function tukarTabAdmin(tabId) {
@@ -843,6 +1207,8 @@
     function isiBorangAdmin() {
       if (!DATA_GLOBAL) return;
       const t = DATA_GLOBAL.tetapan || {};
+      const calNama = (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.namaKalendar) ? DATA_GLOBAL.aktiviti.namaKalendar : (t.CALENDAR_ID || 'primary');
+      document.getElementById('badgeKalendarSemasa').textContent = 'Kalendar Aktif: ' + calNama;
       document.getElementById('admCalId').value = t.CALENDAR_ID || 'primary';
       document.getElementById('admModHeader').value = t.MOD_HEADER || 'standard';
       document.getElementById('admNamaSekolah').value = t.NAMA_SEKOLAH || '';
@@ -882,10 +1248,10 @@
       document.getElementById('admFormUnit').innerHTML = senaraiUnit.map(u => {
         const cur = (DATA_GLOBAL.menuUnit && DATA_GLOBAL.menuUnit[u]) || { pautan: '', penerangan: '' };
         return `
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-lg border">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-lg border">
             <div class="md:col-span-2 font-bold text-[#0b2c6b]">${u}</div>
-            <div class="md:col-span-6"><input data-unit="${u}" class="unit-url w-full border rounded px-2.5 py-1.5 bg-white" value="${esc(cur.pautan)}" placeholder="https://drive.google.com/..."></div>
-            <div class="md:col-span-4"><input data-unit="${u}" class="unit-desc w-full border rounded px-2.5 py-1.5 bg-white" value="${esc(cur.penerangan)}" placeholder="Catatan ringkas"></div>
+            <div class="md:col-span-6"><input data-unit="${u}" class="unit-url w-full border rounded px-2.5 py-1.5 bg-white" value="${esc(cur.pautan)}" placeholder="Pautan atau ID Folder Google Drive"></div>
+            <div class="md:col-span-4"><input data-unit="${u}" class="unit-desc w-full border rounded px-2.5 py-1.5 bg-white" value="${esc(cur.penerangan)}" placeholder="Penerangan unit"></div>
           </div>`;
       }).join('');
     }
@@ -908,15 +1274,15 @@
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-          const base64 = canvas.toDataURL(mime, 0.85).split(',')[1];
+          const base64 = canvas.toDataURL(mime, 0.86).split(',')[1];
 
           panggilAPI('uploadGambarKeDrive', { base64, namaFail: file.name, mime, kunci }, ADMIN_AUTH).then(res => {
             st.className = res.ok ? 'text-xs font-bold p-2 rounded-lg bg-emerald-100 text-emerald-800' : 'text-xs font-bold p-2 rounded-lg bg-red-100 text-red-700';
             st.textContent = res.mesej;
-            if (res.ok) muatDataDashboard();
-          }).catch(err => {
-            st.className = 'text-xs font-bold p-2 rounded-lg bg-red-100 text-red-700';
-            st.textContent = err.message;
+            if (res.ok) {
+              paparToast(res.mesej);
+              muatDataDashboard();
+            }
           });
         };
         img.src = ev.target.result;
@@ -930,6 +1296,32 @@
       box.textContent = 'Sedang menguji sambungan Google Calendar...';
       panggilAPI('ujiSambunganKalendar', { calId }, ADMIN_AUTH).then(res => {
         box.textContent = (res.ok ? '✅ ' : '❌ ') + res.mesej;
+      });
+    }
+
+    function simpanKalendarSahaja() {
+      const calId = document.getElementById('admCalId').value.trim() || 'primary';
+      const box = document.getElementById('statusKalendarUji');
+      box.textContent = 'Menyimpan & menyegerakkan takwim baharu...';
+      panggilAPI('simpanKalendarIdAdmin', { calId }, ADMIN_AUTH).then(res => {
+        box.textContent = (res.ok ? '✅ ' : '⚠️ ') + res.mesej;
+        if (res.aktiviti) {
+          DATA_GLOBAL.tetapan.CALENDAR_ID = res.calendarId;
+          DATA_GLOBAL.aktiviti = res.aktiviti;
+          renderKalendar(res.aktiviti);
+          document.getElementById('admCalId').value = res.calendarId;
+          document.getElementById('badgeKalendarSemasa').textContent = 'Kalendar Aktif: ' + (res.aktiviti.namaKalendar || res.calendarId);
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(DATA_GLOBAL)); } catch (e) {}
+        }
+        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
+      });
+    }
+
+    function janaAutoSubfolder() {
+      paparToast('Mengesahkan 5 subfolder dalam Google Drive...', 'info');
+      panggilAPI('janaSubfolderUnitAdmin', {}, ADMIN_AUTH).then(res => {
+        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
+        if (res.ok) muatDataDashboard();
       });
     }
 
@@ -947,7 +1339,7 @@
         LAMAN_WEB: document.getElementById('admWeb').value.trim()
       };
       panggilAPI('simpanTetapanAdmin', payload, ADMIN_AUTH).then(res => {
-        alert(res.mesej);
+        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
         muatDataDashboard();
       });
     }
@@ -960,9 +1352,10 @@
         pautan: document.getElementById('inPUrl').value.trim() || '#',
         baru: document.getElementById('inPBaru').checked
       };
-      if (!item.tajuk) return alert('Sila masukkan tajuk pengumuman.');
-      panggilAPI('tambahPengumumanAdmin', item, ADMIN_AUTH).then(() => {
+      if (!item.tajuk) return paparToast('Sila masukkan tajuk pengumuman.', 'ralat');
+      panggilAPI('tambahPengumumanAdmin', item, ADMIN_AUTH).then(res => {
         document.getElementById('inPTajuk').value = '';
+        paparToast(res.mesej);
         muatDataDashboard();
       });
     }
@@ -974,9 +1367,10 @@
         warna: document.getElementById('inLWarna').value,
         pautan: document.getElementById('inLUrl').value.trim() || '#'
       };
-      if (!item.tajuk) return alert('Sila masukkan tajuk pautan.');
-      panggilAPI('tambahPautanAdmin', item, ADMIN_AUTH).then(() => {
+      if (!item.tajuk) return paparToast('Sila masukkan tajuk pautan.', 'ralat');
+      panggilAPI('tambahPautanAdmin', item, ADMIN_AUTH).then(res => {
         document.getElementById('inLTajuk').value = '';
+        paparToast(res.mesej);
         muatDataDashboard();
       });
     }
@@ -989,9 +1383,10 @@
         ll: document.getElementById('inRLL').value, pl: document.getElementById('inRPL').value,
         p: document.getElementById('inRP').value, jumlah: document.getElementById('inRJum').value
       };
-      if (!item.kelas) return alert('Sila masukkan nama kelas.');
-      panggilAPI('tambahRetenAdmin', item, ADMIN_AUTH).then(() => {
+      if (!item.kelas) return paparToast('Sila masukkan nama kelas.', 'ralat');
+      panggilAPI('tambahRetenAdmin', item, ADMIN_AUTH).then(res => {
         document.getElementById('inRKelas').value = '';
+        paparToast(res.mesej);
         muatDataDashboard();
       });
     }
@@ -999,8 +1394,9 @@
     function tambahPencapaian() {
       const tajuk = document.getElementById('inCapai').value.trim();
       if (!tajuk) return;
-      panggilAPI('tambahPencapaianAdmin', { tajuk }, ADMIN_AUTH).then(() => {
+      panggilAPI('tambahPencapaianAdmin', { tajuk }, ADMIN_AUTH).then(res => {
         document.getElementById('inCapai').value = '';
+        paparToast(res.mesej);
         muatDataDashboard();
       });
     }
@@ -1010,14 +1406,18 @@
       const descs = document.querySelectorAll('.unit-desc');
       const unitList = Array.from(urls).map((el, i) => ({ unit: el.dataset.unit, pautan: el.value.trim(), penerangan: descs[i].value.trim() }));
       panggilAPI('simpanMenuUnitAdmin', { unitList }, ADMIN_AUTH).then(res => {
-        alert(res.mesej);
+        Object.keys(DRIVE_CACHE).forEach(k => delete DRIVE_CACHE[k]);
+        paparToast(res.mesej);
         muatDataDashboard();
       });
     }
 
     function padamRekod(tab, row) {
       if (!confirm('Pasti mahu padam rekod ini?')) return;
-      panggilAPI('padamBarisAdmin', { tab, row }, ADMIN_AUTH).then(() => muatDataDashboard());
+      panggilAPI('padamBarisAdmin', { tab, row }, ADMIN_AUTH).then(res => {
+        paparToast(res.mesej);
+        muatDataDashboard();
+      });
     }
 
     function muatPelawatAdmin() {
@@ -1046,13 +1446,13 @@
         tujuan: document.getElementById('pTujuan').value
       };
       panggilAPI('simpanPelawat', payload).then(res => {
-        alert(res.mesej);
+        paparToast(res.mesej);
         document.getElementById('formPelawat').reset();
         btn.disabled = false; btn.textContent = 'Rekod Kehadiran Pelawat';
         tutupModal('modalPelawat');
       }).catch(err => {
         btn.disabled = false; btn.textContent = 'Rekod Kehadiran Pelawat';
-        alert(err.message);
+        paparToast(err.message, 'ralat');
       });
     }
 

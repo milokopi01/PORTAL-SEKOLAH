@@ -1,0 +1,684 @@
+// =========================================================================
+// KONFIGURASI PANGKALAN DATA, GOOGLE DRIVE & MASTER ADMIN
+// =========================================================================
+const SPREADSHEET_ID = '1T5GI_JYv6w1wWSEvkvzrUP7c0wD8bcRg7NrC33C6z6U';
+const DRIVE_FOLDER_ID = '1rlBY-1oMe8jJIYmk1GBDaAHFkFoWUXZp';
+const ADMIN_USER_DEFAULT = 'admin';
+const ADMIN_PASS_DEFAULT = '202020';
+const SENARAI_UNIT = ['Pentadbiran', 'Kurikulum', 'HEM', 'Kokurikulum', 'PPKI'];
+
+function getSS() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+function dapatkanFolderInduk() {
+  return DriveApp.getFolderById(DRIVE_FOLDER_ID);
+}
+
+// =========================================================================
+// PINTU MASUK WEB APP (MENYOKONG APPS SCRIPT & GITHUB PAGES / FETCH API)
+// =========================================================================
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action) {
+    const hasil = handleApiCall(e.parameter.action, null, e.parameter);
+    return ContentService.createTextOutput(JSON.stringify(hasil))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  try {
+    return HtmlService.createTemplateFromFile('Index')
+      .evaluate()
+      .setTitle('Portal Pengurusan Digital - SMK Sungai Bayor')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      mesej: 'API Portal Pengurusan Digital aktif dan bersedia.'
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const req = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    const hasil = handleApiCall(req.action, req.auth || null, req.payload || {});
+    return ContentService.createTextOutput(JSON.stringify(hasil))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: false,
+      mesej: 'Ralat pelayan: ' + err.message
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function handleApiCall(action, auth, payload) {
+  const p = payload || {};
+  switch (action) {
+    case 'getDashboardData': return getDashboardData();
+    case 'bacaIsiFolderDrive': return bacaIsiFolderDrive(p.folderId);
+    case 'loginMasterAdmin': return loginMasterAdmin(p.user, p.pass);
+    case 'ujiSambunganKalendar': return ujiSambunganKalendar(auth, p.calId);
+    case 'simpanKalendarIdAdmin': return simpanKalendarIdAdmin(auth, p.calId);
+    case 'simpanTetapanAdmin': return simpanTetapanAdmin(auth, p);
+    case 'uploadGambarKeDrive': return uploadGambarKeDrive(auth, p.base64, p.namaFail, p.mime, p.kunci);
+    case 'janaSubfolderUnitAdmin': return janaSubfolderUnitAdmin(auth);
+    case 'ciptaSubfolderDriveAdmin': return ciptaSubfolderDriveAdmin(auth, p.parentId, p.namaBaru);
+    case 'uploadFailKeFolderAdmin': return uploadFailKeFolderAdmin(auth, p.parentId, p.base64, p.namaFail, p.mime);
+    case 'tambahPengumumanAdmin': return tambahPengumumanAdmin(auth, p);
+    case 'tambahPautanAdmin': return tambahPautanAdmin(auth, p);
+    case 'tambahRetenAdmin': return tambahRetenAdmin(auth, p);
+    case 'tambahPencapaianAdmin': return tambahPencapaianAdmin(auth, p.tajuk);
+    case 'simpanMenuUnitAdmin': return simpanMenuUnitAdmin(auth, p.unitList);
+    case 'padamBarisAdmin': return padamBarisAdmin(auth, p.tab, p.row);
+    case 'dapatkanSenaraiPelawatAdmin': return dapatkanSenaraiPelawatAdmin(auth);
+    case 'simpanPelawat': return simpanPelawat(p);
+    default: return { ok: false, mesej: 'Tindakan tidak dikenali: ' + action };
+  }
+}
+
+// =========================================================================
+// JALANKAN SEKALI (Run > setupDatabase) UNTUK BINA TAB & 5 SUBFOLDER DRIVE
+// =========================================================================
+function setupDatabase() {
+  const ss = getSS();
+
+  let sTetapan = ss.getSheetByName('Tetapan') || ss.insertSheet('Tetapan');
+  sTetapan.clear();
+  sTetapan.appendRow(['Kunci', 'Nilai', 'Catatan']);
+  sTetapan.getRange(2, 1, 16, 3).setValues([
+    ['NAMA_SEKOLAH', 'SMK SUNGAI BAYOR', 'Tajuk utama sekolah'],
+    ['MOTO_SEKOLAH', 'Ilmu • Disiplin • Kecemerlangan', 'Motto pada banner hero'],
+    ['SLOGAN_SIDEBAR', 'Bersama Membina Insan Cemerlang', 'Kata-kata atas sidebar'],
+    ['SLOGAN_BAWAH_SIDEBAR', 'Terus Melangkah Jaya', 'Subtajuk bawah sidebar'],
+    ['KATA_HIKMAH', 'Usaha hari ini, kejayaan esok', 'Kata hikmah bawah tarikh'],
+    ['TAJUK_RETEN', 'Reten Sebayu 2026', 'Tajuk jadual reten sekolah'],
+    ['CALENDAR_ID', 'primary', 'ID Google Calendar Takwim Sekolah'],
+    ['MOD_HEADER', 'standard', 'standard = teks+gambar kanan | penuh = banner penuh'],
+    ['URL_HEADER_SEKOLAH', 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80', 'Gambar header atas sekolah'],
+    ['URL_GAMBAR_HERO', 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80', 'Gambar bangunan pada banner hero'],
+    ['URL_LOGO_SEKOLAH', '', 'URL Logo Sekolah'],
+    ['URL_JATA', '', 'URL Jata Negeri / KPM'],
+    ['TELEFON', '05-8394123', 'Nombor telefon footer'],
+    ['EMEL', 'smksb@moe.edu.my', 'Emel rasmi footer'],
+    ['LAMAN_WEB', 'www.smksungaibayor.edu.my', 'Laman web footer'],
+    ['ADMIN_CRED', ADMIN_USER_DEFAULT + ':' + ADMIN_PASS_DEFAULT, 'Username:Password Master Admin']
+  ]);
+
+  let sPengumuman = ss.getSheetByName('Pengumuman') || ss.insertSheet('Pengumuman');
+  sPengumuman.clear();
+  sPengumuman.appendRow(['Tajuk', 'Tarikh', 'Kategori', 'Status_Baru', 'Pautan']);
+  sPengumuman.getRange(2, 1, 4, 5).setValues([
+    ['Tujuh teras strategik RPM 2026–2035', '02/12/2026', 'penting', 'YA', '#'],
+    ['Notis: Borang Semakan Akhir Tahun 2026', '25/11/2026', 'info', 'YA', '#'],
+    ['Keputusan Pencapaian Kokurikulum 2026', '18/11/2026', 'koko', 'TIDAK', '#'],
+    ['Jadual Peperiksaan SPM 2026', '10/11/2026', 'akademik', 'TIDAK', '#']
+  ]);
+
+  let sPautan = ss.getSheetByName('Pautan_Pantas') || ss.insertSheet('Pautan_Pantas');
+  sPautan.clear();
+  sPautan.appendRow(['Tajuk', 'Ikon_FA', 'Warna_Tema', 'Pautan']);
+  sPautan.getRange(2, 1, 6, 4).setValues([
+    ['Data Ponteng 2026', 'fa-clipboard-list', 'blue', 'https://docs.google.com/spreadsheets'],
+    ['Rekod PBD PAT 2026', 'fa-chart-column', 'green', 'https://docs.google.com/spreadsheets'],
+    ['Jadual SPM 2026', 'fa-chart-line', 'amber', 'https://drive.google.com'],
+    ['Ciri Murid Yang Ingin Dicapai', 'fa-5', 'sky', '#'],
+    ['Berdaya Tahan', 'fa-brain', 'purple', '#'],
+    ['Berkemahiran', 'fa-gem', 'teal', '#']
+  ]);
+
+  let sReten = ss.getSheetByName('Reten_Sekolah') || ss.insertSheet('Reten_Sekolah');
+  sReten.clear();
+  sReten.appendRow(['Tingkatan', 'Kelas', 'LM', 'PM', 'LL', 'PL', 'P', 'Jumlah']);
+  sReten.getRange(2, 1, 4, 8).setValues([
+    ['T3', '3 KAA', 13, 15, 13, 15, 0, 28],
+    ['T3', '3 DEDIKASI', 11, 16, 11, 16, 0, 27],
+    ['T3', '3 BAKTI', 14, 13, 14, 13, 0, 27],
+    ['T2', '2 KHAS', 9, 17, 9, 17, 0, 26]
+  ]);
+
+  let sPencapaian = ss.getSheetByName('Pencapaian') || ss.insertSheet('Pencapaian');
+  sPencapaian.clear();
+  sPencapaian.appendRow(['Tajuk_Pencapaian']);
+  sPencapaian.getRange(2, 1, 3, 1).setValues([
+    ['Anugerah Sekolah Cemerlang'],
+    ['Pencapaian Kokurikulum'],
+    ['Pencapaian Akademik']
+  ]);
+
+  let sPelawat = ss.getSheetByName('Daftar_Pelawat') || ss.insertSheet('Daftar_Pelawat');
+  sPelawat.clear();
+  sPelawat.appendRow(['Masa_Daftar', 'Nama_Pelawat', 'Agensi_Organisasi', 'No_Telefon', 'Tujuan_Lawatan']);
+
+  pastikanSubfolderUnit(true);
+  CalendarApp.getDefaultCalendar().getName();
+  SpreadsheetApp.flush();
+}
+
+function dapatkanAtauCiptaSubfolder(parentFolder, nama) {
+  const it = parentFolder.getFoldersByName(nama);
+  if (it.hasNext()) return it.next();
+  const f = parentFolder.createFolder(nama);
+  try {
+    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {}
+  return f;
+}
+
+function ekstrakFolderId(teks) {
+  const s = String(teks || '').trim();
+  if (!s || s === '#' || s === 'https://drive.google.com' || s === 'https://drive.google.com/') return '';
+  const m1 = s.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  if (/^[a-zA-Z0-9_-]{15,}$/.test(s)) return s;
+  return '';
+}
+
+function pastikanSubfolderUnit(paksaReset) {
+  const ss = getSS();
+  let sMenu = ss.getSheetByName('Menu_Unit') || ss.insertSheet('Menu_Unit');
+  const peneranganAsal = {
+    'Pentadbiran': 'Fail Pengurusan & Pentadbiran Sekolah',
+    'Kurikulum': 'Jadual Waktu, Panitia & Rekod PBD',
+    'HEM': 'Kehadiran APDM, Disiplin & Kebajikan Murid',
+    'Kokurikulum': 'PAJSK, Unit Beruniform, Kelab & Sukan',
+    'PPKI': 'Pengurusan RPI, PAPR & Program Pendidikan Khas'
+  };
+
+  const sediaAda = {};
+  if (!paksaReset && sMenu.getLastRow() > 1) {
+    const numCols = Math.max(4, sMenu.getLastColumn());
+    const rows = sMenu.getRange(2, 1, sMenu.getLastRow() - 1, numCols).getDisplayValues();
+    rows.forEach(r => {
+      if (r[0]) {
+        const fid = ekstrakFolderId(r[3]) || ekstrakFolderId(r[1]);
+        sediaAda[r[0]] = {
+          pautan: r[1] || '',
+          penerangan: r[2] || peneranganAsal[r[0]] || '',
+          folderId: fid
+        };
+      }
+    });
+  }
+
+  let perluTulisSemula = paksaReset || sMenu.getLastRow() <= 1 || sMenu.getLastColumn() < 4;
+  const folderInduk = dapatkanFolderInduk();
+  const barisBaru = [];
+
+  SENARAI_UNIT.forEach(unit => {
+    const info = sediaAda[unit] || {};
+    let fid = info.folderId || '';
+    let url = info.pautan || '';
+    const desc = info.penerangan || peneranganAsal[unit] || '';
+
+    if (!fid) {
+      const sub = dapatkanAtauCiptaSubfolder(folderInduk, unit);
+      fid = sub.getId();
+      url = 'https://drive.google.com/drive/folders/' + fid;
+      perluTulisSemula = true;
+    } else if (!url.includes('drive.google.com')) {
+      url = 'https://drive.google.com/drive/folders/' + fid;
+      perluTulisSemula = true;
+    }
+    barisBaru.push([unit, url, desc, fid]);
+  });
+
+  if (perluTulisSemula) {
+    sMenu.clear();
+    sMenu.appendRow(['Unit', 'Pautan_Google', 'Penerangan', 'Folder_ID']);
+    sMenu.getRange(2, 1, barisBaru.length, 4).setValues(barisBaru);
+    SpreadsheetApp.flush();
+  }
+}
+
+function pastikanPangkalanDataWujud() {
+  if (!getSS().getSheetByName('Tetapan')) {
+    setupDatabase();
+  } else {
+    pastikanSubfolderUnit(false);
+  }
+}
+
+// =========================================================================
+// PENEROKA SUBFOLDER GOOGLE DRIVE (AUTO BUKA SUBFOLDER & FAIL)
+// =========================================================================
+function bacaIsiFolderDrive(folderInput) {
+  try {
+    const fid = ekstrakFolderId(folderInput) || DRIVE_FOLDER_ID;
+    const folder = DriveApp.getFolderById(fid);
+
+    const folders = [];
+    const fIt = folder.getFolders();
+    while (fIt.hasNext()) {
+      const sf = fIt.next();
+      folders.push({
+        id: sf.getId(),
+        nama: sf.getName(),
+        url: sf.getUrl(),
+        tarikh: Utilities.formatDate(sf.getLastUpdated(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy')
+      });
+    }
+    folders.sort((a, b) => a.nama.localeCompare(b.nama));
+
+    const files = [];
+    const flIt = folder.getFiles();
+    while (flIt.hasNext()) {
+      const fl = flIt.next();
+      files.push({
+        id: fl.getId(),
+        nama: fl.getName(),
+        url: fl.getUrl(),
+        mime: fl.getMimeType(),
+        saiz: formatSaizFail(fl.getSize()),
+        tarikh: Utilities.formatDate(fl.getLastUpdated(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy')
+      });
+    }
+    files.sort((a, b) => a.nama.localeCompare(b.nama));
+
+    return {
+      ok: true,
+      folder: {
+        id: folder.getId(),
+        nama: folder.getName(),
+        url: folder.getUrl()
+      },
+      folders: folders,
+      files: files
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      mesej: 'Gagal membuka folder Google Drive: ' + err.message
+    };
+  }
+}
+
+function formatSaizFail(bytes) {
+  if (!bytes || bytes === 0) return 'Fail Google';
+  const k = 1024;
+  const unit = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + unit[i];
+}
+
+// =========================================================================
+// PENGESAHAN MASTER ADMIN
+// =========================================================================
+function semakKredensial(auth) {
+  if (!auth || !auth.user || !auth.pass) return false;
+  const sTetapan = getSS().getSheetByName('Tetapan');
+  let expected = ADMIN_USER_DEFAULT + ':' + ADMIN_PASS_DEFAULT;
+
+  if (sTetapan && sTetapan.getLastRow() > 1) {
+    const vals = sTetapan.getRange(2, 1, sTetapan.getLastRow() - 1, 2).getValues();
+    for (let i = 0; i < vals.length; i++) {
+      if (vals[i][0] === 'ADMIN_CRED' && vals[i][1]) {
+        expected = String(vals[i][1]).trim();
+        break;
+      }
+    }
+  }
+  return (String(auth.user).trim() + ':' + String(auth.pass).trim()) === expected;
+}
+
+function loginMasterAdmin(username, password) {
+  pastikanPangkalanDataWujud();
+  if (semakKredensial({ user: username, pass: password })) {
+    return { ok: true, mesej: 'Log masuk Master Admin berjaya.' };
+  }
+  return { ok: false, mesej: 'Nama pengguna atau kata laluan salah.' };
+}
+
+// =========================================================================
+// MUAT DATA DASHBOARD (GOOGLE SHEETS + DRIVE UNIT + GOOGLE CALENDAR)
+// =========================================================================
+function getDashboardData() {
+  pastikanPangkalanDataWujud();
+  const ss = getSS();
+
+  const tetapan = {};
+  const sTetapan = ss.getSheetByName('Tetapan');
+  if (sTetapan && sTetapan.getLastRow() > 1) {
+    sTetapan.getRange(2, 1, sTetapan.getLastRow() - 1, 2).getDisplayValues().forEach(r => {
+      if (r[0] && r[0] !== 'ADMIN_CRED') tetapan[r[0]] = r[1];
+    });
+  }
+
+  const pengumuman = [];
+  const sPengumuman = ss.getSheetByName('Pengumuman');
+  if (sPengumuman && sPengumuman.getLastRow() > 1) {
+    sPengumuman.getRange(2, 1, sPengumuman.getLastRow() - 1, 5).getDisplayValues().forEach((r, idx) => {
+      if (r[0]) pengumuman.push({ row: idx + 2, tajuk: r[0], tarikh: r[1], kategori: r[2], baru: r[3].toUpperCase() === 'YA', pautan: r[4] || '#' });
+    });
+  }
+
+  const pautanPantas = [];
+  const sPautan = ss.getSheetByName('Pautan_Pantas');
+  if (sPautan && sPautan.getLastRow() > 1) {
+    sPautan.getRange(2, 1, sPautan.getLastRow() - 1, 4).getDisplayValues().forEach((r, idx) => {
+      if (r[0]) pautanPantas.push({ row: idx + 2, tajuk: r[0], ikon: r[1] || 'fa-link', warna: r[2] || 'blue', pautan: r[3] || '#' });
+    });
+  }
+
+  const reten = [];
+  let jumlahKeseluruhan = 0;
+  const sReten = ss.getSheetByName('Reten_Sekolah');
+  if (sReten && sReten.getLastRow() > 1) {
+    sReten.getRange(2, 1, sReten.getLastRow() - 1, 8).getValues().forEach((r, idx) => {
+      if (r[0] || r[1]) {
+        const jum = Number(r[7]) || 0;
+        jumlahKeseluruhan += jum;
+        reten.push({ row: idx + 2, ting: r[0], kelas: r[1], lm: r[2], pm: r[3], ll: r[4], pl: r[5], p: r[6], jumlah: jum });
+      }
+    });
+  }
+
+  const pencapaian = [];
+  const sPencapaian = ss.getSheetByName('Pencapaian');
+  if (sPencapaian && sPencapaian.getLastRow() > 1) {
+    sPencapaian.getRange(2, 1, sPencapaian.getLastRow() - 1, 1).getDisplayValues().forEach((r, idx) => {
+      if (r[0]) pencapaian.push({ row: idx + 2, tajuk: r[0] });
+    });
+  }
+
+  const menuUnit = {};
+  const sMenu = ss.getSheetByName('Menu_Unit');
+  if (sMenu && sMenu.getLastRow() > 1) {
+    const cols = Math.max(4, sMenu.getLastColumn());
+    sMenu.getRange(2, 1, sMenu.getLastRow() - 1, cols).getDisplayValues().forEach(r => {
+      if (r[0]) {
+        const fid = ekstrakFolderId(r[3]) || ekstrakFolderId(r[1]);
+        menuUnit[r[0]] = {
+          pautan: r[1] || (fid ? 'https://drive.google.com/drive/folders/' + fid : '#'),
+          penerangan: r[2] || '',
+          folderId: fid
+        };
+      }
+    });
+  }
+
+  const calId = tetapan['CALENDAR_ID'] || 'primary';
+  const aktiviti = getKalendarAktiviti(calId);
+
+  return {
+    ok: true,
+    dikemasKini: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'HH:mm:ss'),
+    tetapan,
+    pengumuman,
+    pautanPantas,
+    reten,
+    jumlahMurid: jumlahKeseluruhan,
+    pencapaian,
+    menuUnit,
+    aktiviti
+  };
+}
+
+// =========================================================================
+// INTEGRASI LANGSUNG GOOGLE CALENDAR (TAKWIM SEKOLAH)
+// =========================================================================
+function ekstrakCalendarId(input) {
+  let s = String(input || 'primary').trim();
+  if (!s) return 'primary';
+  const m = s.match(/[?&]src=([^&]+)/i);
+  if (m) {
+    try { s = decodeURIComponent(m[1]); } catch (e) { s = m[1]; }
+  }
+  return s.trim() || 'primary';
+}
+
+function getKalendarAktiviti(calendarId) {
+  const bulanBM = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+  try {
+    const idBersih = ekstrakCalendarId(calendarId);
+    const cal = (idBersih === 'primary')
+      ? CalendarApp.getDefaultCalendar()
+      : CalendarApp.getCalendarById(idBersih);
+
+    if (!cal) {
+      return {
+        ralat: 'ID Kalendar tidak ditemui. Pastikan Calendar ID tepat dan kalendar telah dikongsi (Share) kepada akaun Google pembina skrip ini.',
+        namaKalendar: '',
+        calendarId: idBersih,
+        senarai: []
+      };
+    }
+
+    const mula = new Date();
+    mula.setHours(0, 0, 0, 0);
+    const tamat = new Date();
+    tamat.setDate(mula.getDate() + 120);
+
+    const events = cal.getEvents(mula, tamat);
+    const senarai = events.map(ev => {
+      const start = ev.getStartTime();
+      const end = ev.getEndTime();
+      const masaStr = ev.isAllDayEvent() ? 'Sepanjang Hari' : (formatMasaBM(start) + ' – ' + formatMasaBM(end));
+      return {
+        hari: start.getDate(),
+        bulan: bulanBM[start.getMonth()],
+        tarikhPenuh: start.getDate() + ' ' + bulanBM[start.getMonth()] + ' ' + start.getFullYear(),
+        tajuk: ev.getTitle(),
+        masa: masaStr,
+        lokasi: ev.getLocation() || 'Sekolah',
+        penerangan: ev.getDescription() || ''
+      };
+    });
+
+    return { ralat: null, namaKalendar: cal.getName(), calendarId: idBersih, senarai };
+  } catch (err) {
+    return { ralat: 'Ralat Google Calendar: ' + err.message, namaKalendar: '', calendarId: calendarId, senarai: [] };
+  }
+}
+
+function ujiSambunganKalendar(auth, calId) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
+  const res = getKalendarAktiviti(calId);
+  if (res.ralat) return { ok: false, mesej: res.ralat };
+  return {
+    ok: true,
+    calendarId: res.calendarId,
+    mesej: 'Berjaya bersambung ke kalendar "' + res.namaKalendar + '". Dijumpai ' + res.senarai.length + ' acara dalam tempoh 120 hari akan datang.'
+  };
+}
+
+function simpanKalendarIdAdmin(auth, calId) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
+  const idBersih = ekstrakCalendarId(calId);
+  simpanTetapanAdmin(auth, { CALENDAR_ID: idBersih });
+  const aktiviti = getKalendarAktiviti(idBersih);
+  if (aktiviti.ralat) {
+    return { ok: false, calendarId: idBersih, aktiviti, mesej: 'Calendar ID disimpan, tetapi amaran: ' + aktiviti.ralat };
+  }
+  return {
+    ok: true,
+    calendarId: idBersih,
+    aktiviti,
+    mesej: 'Kalendar ditukar kepada "' + aktiviti.namaKalendar + '" (' + aktiviti.senarai.length + ' acara ditemui).'
+  };
+}
+
+function formatMasaBM(dateObj) {
+  const jam = dateObj.getHours();
+  const minit = ('0' + dateObj.getMinutes()).slice(-2);
+  let tempoh = 'pagi';
+  if (jam >= 12 && jam < 14) tempoh = 't/hari';
+  else if (jam >= 14 && jam < 19) tempoh = 'petang';
+  else if (jam >= 19) tempoh = 'malam';
+  const jam12 = (jam % 12) || 12;
+  return jam12 + '.' + minit + ' ' + tempoh;
+}
+
+// =========================================================================
+// FUNGSI KAWALAN MASTER ADMIN (SHEETS & GOOGLE DRIVE)
+// =========================================================================
+function simpanTetapanAdmin(auth, objTetapan) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin tidak sah.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getSS().getSheetByName('Tetapan');
+    const lastRow = sheet.getLastRow();
+    const data = lastRow > 1 ? sheet.getRange(2, 1, lastRow - 1, 2).getValues() : [];
+
+    Object.keys(objTetapan).forEach(kunci => {
+      if (kunci === 'ADMIN_CRED') return;
+      const nilai = kunci === 'CALENDAR_ID' ? ekstrakCalendarId(objTetapan[kunci]) : objTetapan[kunci];
+      let jumpa = false;
+      for (let i = 0; i < data.length; i++) {
+        if (data[i][0] === kunci) {
+          sheet.getRange(i + 2, 2).setValue(nilai);
+          jumpa = true;
+          break;
+        }
+      }
+      if (!jumpa) sheet.appendRow([kunci, nilai, 'Dikemas kini Master Admin']);
+    });
+    SpreadsheetApp.flush();
+    return { ok: true, mesej: 'Semua tetapan portal berjaya disimpan!' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function uploadGambarKeDrive(auth, base64Data, namaFail, jenisMime, kunciTetapan) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin tidak sah.' };
+  try {
+    const folderAset = dapatkanAtauCiptaSubfolder(dapatkanFolderInduk(), '_Aset_Portal');
+    const bytes = Utilities.base64Decode(base64Data);
+    const blob = Utilities.newBlob(bytes, jenisMime, kunciTetapan + '_' + Date.now() + '_' + namaFail);
+    const file = folderAset.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+    const urlGambar = 'https://lh3.googleusercontent.com/d/' + file.getId();
+    const kemasKini = {};
+    kemasKini[kunciTetapan] = urlGambar;
+    simpanTetapanAdmin(auth, kemasKini);
+
+    return { ok: true, url: urlGambar, mesej: 'Gambar berjaya dimuat naik ke Google Drive dan dikemas kini!' };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal muat naik ke Drive: ' + err.message };
+  }
+}
+
+function janaSubfolderUnitAdmin(auth) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
+  pastikanSubfolderUnit(false);
+  return { ok: true, mesej: 'Semua 5 subfolder Google Drive unit (Pentadbiran, Kurikulum, HEM, Kokurikulum, PPKI) telah disahkan dan dipautkan!' };
+}
+
+function ciptaSubfolderDriveAdmin(auth, parentId, namaBaru) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
+  const nama = String(namaBaru || '').trim();
+  if (!nama) return { ok: false, mesej: 'Nama subfolder tidak boleh kosong.' };
+  try {
+    const induk = DriveApp.getFolderById(ekstrakFolderId(parentId) || DRIVE_FOLDER_ID);
+    const sub = induk.createFolder(nama);
+    try { sub.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    return { ok: true, mesej: 'Subfolder "' + nama + '" berjaya dicipta dalam Google Drive!' };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal mencipta subfolder: ' + err.message };
+  }
+}
+
+function uploadFailKeFolderAdmin(auth, parentId, base64Data, namaFail, jenisMime) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
+  try {
+    const induk = DriveApp.getFolderById(ekstrakFolderId(parentId) || DRIVE_FOLDER_ID);
+    const bytes = Utilities.base64Decode(base64Data);
+    const blob = Utilities.newBlob(bytes, jenisMime || 'application/octet-stream', namaFail);
+    const file = induk.createFile(blob);
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+    return { ok: true, mesej: 'Fail "' + namaFail + '" berjaya dimuat naik ke Google Drive!' };
+  } catch (err) {
+    return { ok: false, mesej: 'Gagal memuat naik fail: ' + err.message };
+  }
+}
+
+function tambahPengumumanAdmin(auth, item) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
+  const sheet = getSS().getSheetByName('Pengumuman');
+  sheet.insertRowBefore(2);
+  sheet.getRange(2, 1, 1, 5).setValues([[item.tajuk, item.tarikh, item.kategori, item.baru ? 'YA' : 'TIDAK', item.pautan || '#']]);
+  return { ok: true, mesej: 'Pengumuman baharu ditambah.' };
+}
+
+function tambahPautanAdmin(auth, item) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
+  const sheet = getSS().getSheetByName('Pautan_Pantas');
+  sheet.appendRow([item.tajuk, item.ikon || 'fa-link', item.warna || 'blue', item.pautan || '#']);
+  return { ok: true, mesej: 'Pautan pantas berjaya ditambah.' };
+}
+
+function tambahRetenAdmin(auth, item) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
+  const sheet = getSS().getSheetByName('Reten_Sekolah');
+  sheet.appendRow([
+    item.ting, item.kelas,
+    Number(item.lm) || 0, Number(item.pm) || 0,
+    Number(item.ll) || 0, Number(item.pl) || 0,
+    Number(item.p) || 0, Number(item.jumlah) || 0
+  ]);
+  return { ok: true, mesej: 'Rekod reten kelas berjaya ditambah.' };
+}
+
+function tambahPencapaianAdmin(auth, tajuk) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
+  getSS().getSheetByName('Pencapaian').appendRow([tajuk]);
+  return { ok: true, mesej: 'Rekod pencapaian berjaya ditambah.' };
+}
+
+function simpanMenuUnitAdmin(auth, unitList) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
+  const sheet = getSS().getSheetByName('Menu_Unit');
+  sheet.clear();
+  sheet.appendRow(['Unit', 'Pautan_Google', 'Penerangan', 'Folder_ID']);
+  unitList.forEach(u => {
+    const fid = ekstrakFolderId(u.pautan);
+    const url = fid ? ('https://drive.google.com/drive/folders/' + fid) : (u.pautan || '#');
+    sheet.appendRow([u.unit, url, u.penerangan || '', fid]);
+  });
+  SpreadsheetApp.flush();
+  return { ok: true, mesej: 'Pautan folder Google Drive unit berjaya dikemas kini.' };
+}
+
+function padamBarisAdmin(auth, namaTab, noBaris) {
+  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
+  const tabSah = ['Pengumuman', 'Pautan_Pantas', 'Reten_Sekolah', 'Pencapaian'];
+  if (tabSah.indexOf(namaTab) === -1 || Number(noBaris) < 2) return { ok: false, mesej: 'Operasi tidak sah.' };
+  getSS().getSheetByName(namaTab).deleteRow(Number(noBaris));
+  return { ok: true, mesej: 'Rekod berjaya dipadam.' };
+}
+
+function dapatkanSenaraiPelawatAdmin(auth) {
+  if (!semakKredensial(auth)) return { ok: false, senarai: [] };
+  const sheet = getSS().getSheetByName('Daftar_Pelawat');
+  const senarai = [];
+  if (sheet && sheet.getLastRow() > 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getDisplayValues().reverse().forEach(r => {
+      senarai.push({ masa: r[0], nama: r[1], agensi: r[2], telefon: r[3], tujuan: r[4] });
+    });
+  }
+  return { ok: true, senarai };
+}
+
+function simpanPelawat(data) {
+  pastikanPangkalanDataWujud();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const ss = getSS();
+    let sheet = ss.getSheetByName('Daftar_Pelawat');
+    if (!sheet) {
+      sheet = ss.insertSheet('Daftar_Pelawat');
+      sheet.appendRow(['Masa_Daftar', 'Nama_Pelawat', 'Agensi_Organisasi', 'No_Telefon', 'Tujuan_Lawatan']);
+    }
+    const masaKini = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm');
+    sheet.appendRow([masaKini, data.nama, data.agensi, data.telefon, data.tujuan]);
+    return { ok: true, mesej: 'Pendaftaran pelawat berjaya direkodkan ke Google Sheets!' };
+  } finally {
+    lock.releaseLock();
+  }
+}
