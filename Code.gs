@@ -759,6 +759,15 @@ function getKalendarAktiviti(calendarId, hari) {
   const bulanBM = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
   try {
     const idBersih = ekstrakCalendarId(calendarId);
+    // v3.5: LALUAN 1 — Google Calendar API (Advanced Service). Boleh baca kalendar AWAM
+    // tanpa perlu kalendar itu dikongsi/dilanggan oleh akaun skrip — ini selesaikan sekatan
+    // kongsi Delima (moe-dl.edu.my tidak benarkan kongsi ke luar domain).
+    // Perlu aktifkan: editor Apps Script > Services (+) > Google Calendar API > Add.
+    if (typeof Calendar !== 'undefined' && Calendar.Events) {
+      return getKalendarAktivitiAPI(idBersih, hari, bulanBM);
+    }
+    // LALUAN 2 (lama) — CalendarApp: hanya berfungsi bila kalendar dikongsi dengan
+    // akaun skrip atau dilanggan olehnya. Kekal sebagai sandaran.
     const cal = (idBersih === 'primary')
       ? CalendarApp.getDefaultCalendar()
       : CalendarApp.getCalendarById(idBersih);
@@ -796,6 +805,64 @@ function getKalendarAktiviti(calendarId, hari) {
     return { ralat: null, namaKalendar: cal.getName(), calendarId: idBersih, senarai };
   } catch (err) {
     return { ralat: 'Ralat Google Calendar: ' + err.message, namaKalendar: '', calendarId: calendarId, senarai: [] };
+  }
+}
+
+// v3.5: Baca kalendar AWAM melalui Google Calendar API (Advanced Service).
+// Kalendar awam boleh dibaca API ini walaupun akaun skrip tidak dilanggan/dikongsi —
+function getKalendarAktivitiAPI(idBersih, hari, bulanBM) {
+  try {
+    const mula = new Date();
+    mula.setHours(0, 0, 0, 0);
+    const tamat = new Date();
+    tamat.setDate(mula.getDate() + (hari || 60));
+    let nama = '';
+    try {
+      const meta = Calendar.Calendars.get(idBersih);
+      nama = (meta && meta.summary) || '';
+    } catch (e) { nama = ''; }
+    const senarai = [];
+    let pageToken = null;
+    do {
+      const params = {
+        timeMin: mula.toISOString(),
+        timeMax: tamat.toISOString(),
+        singleEvents: true,
+        orderBy: 'startTime',
+        maxResults: 250
+      };
+      if (pageToken) params.pageToken = pageToken;
+      const resp = Calendar.Events.list(idBersih, params);
+      (resp.items || []).forEach(function (ev) {
+        const sepanjangHari = !!(ev.start && ev.start.date);
+        const start = sepanjangHari ? new Date(ev.start.date + 'T00:00:00+08:00') : new Date(ev.start.dateTime);
+        const end = ev.end
+          ? (ev.end.date ? new Date(ev.end.date + 'T00:00:00+08:00') : new Date(ev.end.dateTime))
+          : start;
+        const masaStr = sepanjangHari ? 'Sepanjang Hari' : (formatMasaBM(start) + ' – ' + formatMasaBM(end));
+        senarai.push({
+          hari: start.getDate(),
+          bulan: bulanBM[start.getMonth()],
+          tarikhPenuh: start.getDate() + ' ' + bulanBM[start.getMonth()] + ' ' + start.getFullYear(),
+          tajuk: ev.summary || '(Tiada tajuk)',
+          masa: masaStr,
+          lokasi: ev.location || 'Sekolah',
+          penerangan: ev.description || ''
+        });
+      });
+      pageToken = resp.nextPageToken || null;
+    } while (pageToken);
+    if (!nama && senarai.length === 0) {
+      return {
+        ralat: 'ID Kalendar tidak ditemui melalui Google Calendar API. Pastikan ID di baris ke-5 tepat dan kalendar dijadikan awam (Make available to public).',
+        namaKalendar: '',
+        calendarId: idBersih,
+        senarai: []
+      };
+    }
+    return { ralat: null, namaKalendar: nama, calendarId: idBersih, senarai: senarai };
+  } catch (err) {
+    return { ralat: 'Ralat Google Calendar API: ' + err.message, namaKalendar: '', calendarId: idBersih, senarai: [] };
   }
 }
 
@@ -994,6 +1061,12 @@ function ujiKalendarManual() {
     if (emel) Logger.log('Akaun inilah yang mesti diberi akses "See all event details" pada kalendar Takwim, ATAU kalendar mesti dijadikan awam.');
   } catch (e) {
     Logger.log('Akaun tidak dapat dibaca: ' + e.message);
+  }
+  // v3.5: maklumkan laluan bacaan yang akan digunakan
+  if (typeof Calendar !== 'undefined' && Calendar.Events) {
+    Logger.log('Laluan bacaan: Google Calendar API (kalendar awam — TIDAK perlu kongsi dari Delima).');
+  } else {
+    Logger.log('⚠️ LALUAN API TIDAK AKTIF: Advanced Service "Google Calendar API" belum diaktifkan — ujian ini guna CalendarApp sahaja (perlukan kongsi/langgan). Aktifkan di: editor Apps Script > Services (+) > Google Calendar API > Add, kemudian jalankan ujian ini sekali lagi.');
   }
   // Uji laluan sebenar portal — baca segar, tanpa cache
   var hasil = getKalendarAktiviti(CALENDAR_ID, 60);
