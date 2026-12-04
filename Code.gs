@@ -298,7 +298,7 @@ function pastikanPangkalanDataWujud() {
 // =========================================================================
 function bacaIsiFolderDrive(folderInput, paksaSegar) {
   const fidAwal = ekstrakFolderId(folderInput) || DRIVE_FOLDER_ID;
-  const kunciCache = 'drive_' + fidAwal;
+  const kunciCache = 'drive_v37_' + fidAwal; // v3.7: kunci baharu — entri cache lama tiada pratonton subfolder
   if (!paksaSegar) {
     const cached = cacheBaca(kunciCache);
     if (cached) { cached.cacheHit = true; return cached; }
@@ -313,13 +313,38 @@ function bacaIsiFolderDrive(folderInput, paksaSegar) {
       const sf = fIt.next();
       if (sf.isTrashed()) continue;
       const upd = sf.getLastUpdated();
-      folders.push({
+      const item = {
         id: sf.getId(),
         nama: sf.getName(),
         url: sf.getUrl(),
         tarikh: Utilities.formatDate(upd, 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm'),
-        updatedTs: upd.getTime()
-      });
+        updatedTs: upd.getTime(),
+        bilanganFail: 0,
+        adaLebih: false,
+        pratonton: []
+      };
+      // v3.6: pratonton isi subfolder — 4 fail pertama + bilangan fail (untuk kad folder kaca)
+      try {
+        const isi = sf.getFiles();
+        let bil = 0;
+        while (isi.hasNext() && bil < 500) {
+          const pf = isi.next();
+          if (pf.isTrashed()) continue;
+          bil++;
+          if (item.pratonton.length < 4) {
+            const pm = pf.getMimeType() || '';
+            item.pratonton.push({
+              nama: pf.getName(),
+              thumbnailUrl: 'https://drive.google.com/thumbnail?id=' + pf.getId() + '&sz=w200',
+              mime: pm,
+              kategori: kategorikanMime(pm, pf.getName())
+            });
+          }
+        }
+        item.bilanganFail = bil;
+        item.adaLebih = isi.hasNext();
+      } catch (e) { /* pratonton gagal — kad tunjuk grid kosong */ }
+      folders.push(item);
     }
     folders.sort((a, b) => a.nama.localeCompare(b.nama));
 

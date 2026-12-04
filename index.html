@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxNbX5ICRrZahN96O85fIYBgJwhS35O39nxedZbl_MPLeEU1fP0Ug3xQWJoRoWO6ODrUw/exec";</script>
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
@@ -198,6 +198,16 @@
       transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
     }
     #kalendarEmbedWrap a:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 0 rgba(2,44,107,.25), 0 2px 4px rgba(2,44,107,.15) !important; }
+  </style>
+  <style>
+    /* v3.7 Folder Kaca — grid pratonton 2×2 BUKAN butang 3D: ia bingkai kaca rata,
+       kilau + bayang tebal v3.5 dikecualikan supaya thumbnail nampak bersih. */
+    button.grid-pratonton-folder, button.grid-pratonton-folder:hover, button.grid-pratonton-folder:active {
+      background-image: none !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 4px rgba(2,44,107,.08) !important;
+      transform: none !important;
+      filter: none !important;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen w-full flex flex-col pb-16 lg:pb-0">
@@ -1708,24 +1718,49 @@
               <i class="fa-solid fa-folder text-amber-500"></i> Subfolder (${folders.length})
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
-              ${folders.map(f => `
-                <div class="group bg-amber-50/75 hover:bg-amber-100/90 border border-amber-200 rounded-xl p-3 flex flex-col justify-between gap-2 transition shadow-sm hover:shadow">
-                  <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaSubfolder(this.dataset.id, this.dataset.nama)" class="flex items-center gap-3 text-left w-full">
-                    <div class="w-11 h-11 rounded-xl bg-amber-400/25 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                      <i class="fa-solid fa-folder text-2xl"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="font-extrabold text-xs md:text-sm text-[#0b2c6b] truncate" title="${esc(f.nama)}">${esc(f.nama)}</div>
-                      <div class="text-[11px] text-slate-500 mt-0.5">${esc(f.tarikh)}</div>
-                    </div>
+              ${folders.map(f => {
+                // v3.7 Folder Kaca — grid pratonton 2×2: 4 fail pertama dalam folder ini.
+                const pratonton = f.pratonton || [];
+                const bil = (typeof f.bilanganFail === 'number') ? f.bilanganFail : pratonton.length;
+                const lebih = Math.max(0, bil - 4);
+                const sel = [];
+                for (let i = 0; i < 4; i++) {
+                  const pf = pratonton[i];
+                  if (pf) {
+                    const st = ikonFailDrive(pf.mime, pf.kategori);
+                    sel.push(`
+                      <div class="sel-pratonton relative aspect-[4/3] bg-slate-100 overflow-hidden" title="${esc(pf.nama)}">
+                        <img src="${esc(pf.thumbnailUrl)}" alt="${esc(pf.nama)}" loading="lazy"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                             class="w-full h-full object-cover">
+                        <div class="hidden absolute inset-0 ${st.col} flex items-center justify-center"><i class="fa-solid ${st.ic} text-xl"></i></div>
+                        ${i === 3 && lebih > 0 ? `<div class="absolute inset-0 bg-[#0b2c6b]/60 text-white text-sm font-extrabold flex items-center justify-center">+${lebih} lagi</div>` : ''}
+                      </div>`);
+                  } else {
+                    sel.push(`<div class="sel-pratonton aspect-[4/3] bg-white/70 border border-dashed border-slate-200 flex items-center justify-center"><i class="fa-regular fa-folder-open text-slate-300"></i></div>`);
+                  }
+                }
+                return `
+                <div class="group relative rounded-2xl border border-white/80 bg-gradient-to-br from-white/90 via-amber-50/60 to-amber-100/40 backdrop-blur-md shadow-lg shadow-amber-900/10 ring-1 ring-amber-100 overflow-hidden flex flex-col transition hover:shadow-xl hover:-translate-y-0.5">
+                  <div class="flex items-center gap-2 px-3 pt-2.5">
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100/90 border border-amber-200/80 rounded-full px-2 py-0.5"><i class="fa-solid fa-folder"></i> Folder</span>
+                    <span class="text-[11px] font-bold text-slate-500 ml-auto">${bil}${f.adaLebih ? '+' : ''} fail</span>
+                  </div>
+                  <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaSubfolder(this.dataset.id, this.dataset.nama)" title="Buka folder ${esc(f.nama)}" class="grid-pratonton-folder mx-3 mt-2 grid grid-cols-2 gap-1.5 rounded-xl overflow-hidden border border-white shadow-inner bg-white/60 text-left">
+                    ${sel.join('')}
                   </button>
-                  <div class="flex items-center justify-end gap-1 pt-2 border-t border-amber-200/70 text-[11px]">
+                  <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaSubfolder(this.dataset.id, this.dataset.nama)" class="px-3 pt-2 pb-1 text-left w-full">
+                    <div class="font-extrabold text-xs md:text-sm text-[#0b2c6b] truncate" title="${esc(f.nama)}">${esc(f.nama)}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${esc(f.tarikh)}</div>
+                  </button>
+                  <div class="flex items-center justify-end gap-1 px-2 pb-2 pt-1.5 mt-1 border-t border-slate-200/70 text-[11px]">
                     <button data-url="${esc(f.url)}" onclick="salinPautan(this.dataset.url)" title="Salin Pautan" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-blue-700"><i class="fa-solid fa-link"></i></button>
                     <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="tukarNamaItem(this.dataset.id, 'folder', this.dataset.nama)" title="Tukar Nama" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-amber-700"><i class="fa-solid fa-pen"></i></button>
                     <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="bukaModalPindah(this.dataset.id, 'folder', this.dataset.nama)" title="Pindah Folder" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-indigo-700"><i class="fa-solid fa-folder-tree"></i></button>
                     <button data-id="${esc(f.id)}" data-nama="${esc(f.nama)}" onclick="padamItem(this.dataset.id, 'folder', this.dataset.nama)" title="Padam ke Trash" class="p-1.5 rounded-md hover:bg-white text-slate-600 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
                   </div>
-                </div>`).join('')}
+                </div>`;
+              }).join('')}
             </div>
           </div>`;
       }
