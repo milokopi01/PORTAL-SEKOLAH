@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVbkpX-kE53VCVR0_p3b08FF5JFgjVckIXY3cNc0n5NykJD5smHVWrON8TJVlAdUkemg/exec";</script>
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
@@ -75,6 +75,48 @@
       #toastBox { bottom: 78px !important; left: 12px; right: 12px; max-width: none; }
       /* Modal: hampir penuh skrin, tidak terpotong di telefon kecil */
       .fixed.inset-0.z-50 > div { max-height: 92vh; }
+      /* ===== v3.2 MENDALAM — pecah app-shell desktop, butang kemas seragam ===== */
+      /* App-shell desktop (flex-1) memampatkan kandungan ke tinggi skrin — di telefon,
+         halaman mesti mengalir semula jadi supaya footer duduk di hujung kandungan, bukan bertindih. */
+      body { display: block !important; min-height: 0; }
+      body > div.flex-1 { display: block; }
+      main { display: block; }
+      #paparanUtama:not(.hidden), #paparanDriveUnit:not(.hidden), #paparanAnalitik:not(.hidden) { display: flex; flex-direction: column; flex: none !important; }
+      #paparanUtama > div, #paparanAnalitik > div, #paparanDriveUnit > div { flex: none !important; }
+      #paparanUtama .grid { flex: none !important; }
+      #driveContentArea { overflow: visible !important; flex: none !important; }
+      /* Dua bar navigasi sama di telefon — sorok bar unit atas; sidebar + nav bawah sudah cukup. */
+      #barUnitAtas { display: none !important; }
+      nav .flex.items-center.gap-2.w-full { width: 100%; }
+      #inputCarian { min-height: 44px; font-size: 16px; }
+      /* Header: satu baris sahaja — skrip 'Portal Pengurusan Digital' disorok di telefon. */
+      #hdrCenterTitle .font-script { display: none !important; }
+      #hdrNamaSekolah { font-size: 15px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      header .relative.z-10 > button { min-width: 44px; min-height: 44px; padding: 0 10px; }
+      header .relative.z-10 > button .fa-chevron-down { display: none; }
+      /* Butang kemas seragam — semua butang utama sekurang-kurangnya 44px tinggi. */
+      .card-header-blue button { min-height: 44px; padding: 10px 16px; font-size: 13px; }
+      #paparanUtama button, #paparanAnalitik button, #paparanDriveUnit button { min-height: 44px; }
+      #paparanUtama button, #paparanAnalitik button { font-size: 13px; }
+      /* Analitik: kawalan jadi grid 2x2 yang kemas — select penuh lebar, 3 butang sama besar. */
+      #tindakanAnalitik { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; }
+      #tindakanAnalitik select { grid-column: 1 / -1; min-height: 48px; width: 100%; }
+      #tindakanAnalitik button { min-height: 48px; justify-content: center; }
+      /* Drive: butang tindakan jadi grid 2 kolum sama besar, refresh kini berlabel. */
+      #tindakanDrive { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; }
+      #tindakanDrive > * { min-height: 48px; justify-content: center; }
+      #btnViewThumb, #btnViewList { min-height: 44px; padding: 10px 14px; }
+      #driveBreadcrumbs button { min-height: 44px; padding: 6px 10px; }
+      /* Butang ikon Drive: 21px terlalu kecil untuk ibu jari — jadi 44x44 dengan jarak lega. */
+      #driveContentArea button { min-width: 44px; min-height: 44px; }
+      #driveContentArea a { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      /* Modal & panel admin: semua butang sekurang-kurangnya 44px, butang hantar 48px. */
+      [id^="modal"] button { min-height: 44px; }
+      [id^="modal"] button[type="submit"], [id^="modal"] .w-full { min-height: 48px; }
+      .adm-tab { min-height: 44px; }
+      /* Sidebar: seret dengan snap supaya butang berhenti kemas, bukan tergantung di tengah. */
+      aside.sidebar-bg .space-y-2\.5 { scroll-snap-type: x mandatory; }
+      aside.sidebar-bg .space-y-2\.5 > * { scroll-snap-align: start; }
     }
     @media (max-width: 640px) {
       /* Elak iOS zum automatik bila ketik medan (fon <16px punca zum) */
@@ -156,7 +198,7 @@
   <!-- ==================== TOP NAVIGATION BAR (FULL WIDTH) ==================== -->
   <nav class="bg-[#0d3b8e] text-white shadow-md sticky top-0 z-30 w-full shrink-0">
     <div class="w-full px-4 lg:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1 md:gap-2 overflow-x-auto text-xs md:text-sm font-semibold">
+      <div id="barUnitAtas" class="flex items-center gap-1 md:gap-2 overflow-x-auto text-xs md:text-sm font-semibold">
         <button data-nav="Utama" onclick="bukaUnit('Utama')" class="top-nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#facc15] text-[#0b2c6b] font-bold shadow transition">
           <i class="fa-solid fa-house"></i> Utama
         </button>
@@ -396,7 +438,7 @@
             <h2 class="text-lg md:text-xl font-extrabold text-[#0b2c6b] flex items-center gap-2"><i class="fa-solid fa-chart-line text-sky-600"></i> Pusat Analitik Data Sekolah</h2>
             <p class="text-xs text-slate-500 mt-0.5">Data dikira di pelayan (Google Sheets + Kalendar) — carta dikemas kini automatik setiap kali data berubah. <span id="lblAnalitikMasa" class="font-bold text-blue-700"></span></p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
+          <div id="tindakanAnalitik" class="flex flex-wrap items-center gap-2 no-print">
             <select id="pilihJenisCartaTingkatan" onchange="tukarJenisCartaTingkatan()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold outline-none">
               <option value="bar">Carta: Bar</option>
               <option value="line">Carta: Garisan</option>
@@ -488,7 +530,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div id="tindakanDrive" class="flex flex-wrap items-center gap-2">
             <!-- BUTANG CIPTA FOLDER BAHARU -->
             <button onclick="bukaModalCiptaFolder()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
               <i class="fa-solid fa-folder-plus"></i> Folder Baharu
@@ -501,7 +543,7 @@
             </label>
 
             <button onclick="segarSemulaFolderSemasa()" title="Muat Semula" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
-              <i class="fa-solid fa-rotate"></i>
+              <i class="fa-solid fa-rotate"></i><span class="inline lg:hidden"> Segar Semula</span>
             </button>
             <a id="btnBukaDiDrive" href="#" target="_blank" class="bg-[#facc15] hover:bg-yellow-300 text-[#0b2c6b] text-xs font-extrabold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
               <i class="fa-solid fa-up-right-from-square"></i> Google Drive
