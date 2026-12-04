@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVbkpX-kE53VCVR0_p3b08FF5JFgjVckIXY3cNc0n5NykJD5smHVWrON8TJVlAdUkemg/exec";</script>
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
@@ -117,6 +117,21 @@
       /* Sidebar: seret dengan snap supaya butang berhenti kemas, bukan tergantung di tengah. */
       aside.sidebar-bg .space-y-2\.5 { scroll-snap-type: x mandatory; }
       aside.sidebar-bg .space-y-2\.5 > * { scroll-snap-align: start; }
+      /* ===== v3.3 DRIVE KEMAS — sorok butang, luaskan kawasan folder ===== */
+      #driveHeaderBar { position: relative; }
+      /* 4 butang besar disorok ke dalam menu Tindakan (grid 2x2 v3.2 dimatikan di sini). */
+      #tindakanDrive { display: none !important; }
+      #btnTindakanDrive { min-height: 44px; }
+      #driveHeaderBar #menuTindakanDrive button { min-height: 48px; }
+      /* Tajuk sebaris + keterangan disorok + butang Utama jadi ikon sahaja. */
+      #driveUnitTajuk { font-size: 15px !important; }
+      #driveUnitDesc { display: none !important; }
+      #driveHeaderBar > div:first-child > button { font-size: 0; padding: 10px 12px; min-width: 44px; }
+      #driveHeaderBar > div:first-child > button i { font-size: 14px; margin-right: 0 !important; }
+      /* Bar tapis padat: 5 baris -> 3 baris (tapis+susun sebaris, togol+kaunter sebaris). */
+      #barAlatDrive select { flex: 1 1 45%; min-width: 0; min-height: 44px; font-size: 12px; padding-left: 8px; padding-right: 22px; }
+      #barAlatDrive .flex.flex-wrap.items-center.gap-2 { flex: 1 1 100%; justify-content: space-between; }
+      #driveStatCount { min-height: 44px; display: inline-flex; align-items: center; }
     }
     @media (max-width: 640px) {
       /* Elak iOS zum automatik bila ketik medan (fon <16px punca zum) */
@@ -141,6 +156,40 @@
       body { background: #fff; }
       #paparanAnalitik { display: block !important; }
     }
+  </style>
+  <style>
+    /* v3.4 Mesra Pengguna — garis fokus jelas untuk pengguna papan kekunci */
+    :focus-visible { outline: 3px solid #facc15; outline-offset: 2px; border-radius: 6px; }
+    #btnKeAtas { bottom: 84px; }
+    @media (min-width: 1024px) { #btnKeAtas { bottom: 24px; } }
+  </style>
+  <style>
+    /* v3.5 Butang 3D Sebenar — semua butang timbul macam butang fizikal:
+       kilau atas + bayang bawah tebal; hover terangkat, klik tertekan ke dalam.
+       Warna asal butang dikekalkan (bayang guna biru gelap neutral). */
+    button, label[class*="bg-"], #tindakanDrive a, #previewBtnDownload, #previewBtnDrive {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 0 rgba(2,44,107,.25), 0 6px 12px rgba(2,44,107,.18) !important;
+      transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
+    }
+    /* Kilau atas — lapisan cahaya yang pudar ke bawah, atas warna asal butang.
+       !important kerana preflight Tailwind tetapkan background-image: none pada butang. */
+    button { background-image: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,0) 55%) !important; }
+    button:hover, label[class*="bg-"]:hover, #tindakanDrive a:hover, #previewBtnDownload:hover, #previewBtnDrive:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 0 rgba(2,44,107,.25), 0 9px 16px rgba(2,44,107,.2) !important;
+    }
+    button:active, label[class*="bg-"]:active, #tindakanDrive a:active, #previewBtnDownload:active, #previewBtnDrive:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 0 rgba(2,44,107,.25), 0 2px 4px rgba(2,44,107,.15) !important;
+    }
+    button:disabled { transform: none !important; filter: none; box-shadow: none !important; opacity: .6; }
+    /* Pautan ikon kecil dalam kandungan Drive — 3D lebih halus supaya tidak berat. */
+    #driveContentArea a {
+      box-shadow: 0 2px 0 rgba(2,44,107,.2), 0 3px 6px rgba(2,44,107,.14) !important;
+      transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
+    }
+    #driveContentArea a:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(2,44,107,.2), 0 1px 3px rgba(2,44,107,.12) !important; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen w-full flex flex-col pb-16 lg:pb-0">
@@ -226,12 +275,15 @@
       </div>
 
       <div class="flex items-center gap-2 w-full sm:w-auto">
+        <button onclick="bukaModal('modalBantuan')" aria-label="Bantuan dan cara guna portal" title="Bantuan & Cara Guna" class="flex items-center justify-center w-11 h-11 min-w-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white transition shrink-0">
+          <i class="fa-solid fa-circle-question text-lg"></i>
+        </button>
         <button onclick="muatDataDashboard(true)" title="Klik untuk segerak data terkini" class="hidden md:flex items-center gap-1.5 text-[11px] font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-full transition">
           <span id="dotSync" class="w-2 h-2 rounded-full bg-yellow-300 animate-pulse"></span>
           <span id="lblSync">Menyegerak...</span>
         </button>
         <div class="relative flex-1 sm:w-60 2xl:w-72">
-          <input id="inputCarian" type="text" placeholder="Carian pantas..." oninput="tapisCarian()"
+          <input id="inputCarian" type="text" placeholder="Cari pengumuman, pautan, acara..." oninput="tapisCarian()"
                  class="w-full bg-white text-slate-800 text-xs md:text-sm rounded-full pl-4 pr-9 py-1.5 focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-inner">
           <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
         </div>
@@ -518,7 +570,7 @@
         <!-- BAR ATAS FOLDER UNIT (DENGAN BUTANG FOLDER BARU & UPLOAD SEMUA FAIL) -->
         <div id="driveHeaderBar" class="card-header-blue text-white px-4 md:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-3">
-            <button onclick="bukaUnit('Utama')" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+            <button onclick="bukaUnit('Utama')" aria-label="Kembali ke Utama" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-xs font-bold transition">
               <i class="fa-solid fa-arrow-left mr-1"></i> Utama
             </button>
             <div>
@@ -542,24 +594,43 @@
               <input id="inputUploadBanyak" type="file" multiple class="hidden" onchange="muatNaikBanyakFail(this.files)">
             </label>
 
-            <button onclick="segarSemulaFolderSemasa()" title="Muat Semula" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+            <button onclick="segarSemulaFolderSemasa()" title="Muat Semula" aria-label="Muat semula folder" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
               <i class="fa-solid fa-rotate"></i><span class="inline lg:hidden"> Segar Semula</span>
             </button>
             <a id="btnBukaDiDrive" href="#" target="_blank" class="bg-[#facc15] hover:bg-yellow-300 text-[#0b2c6b] text-xs font-extrabold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
               <i class="fa-solid fa-up-right-from-square"></i> Google Drive
             </a>
           </div>
+
+          <!-- BUTANG TINDAKAN (v3.3 — telefon sahaja; 4 butang atas disorok ke dalam menu ini) -->
+          <button id="btnTindakanDrive" onclick="togolMenuTindakanDrive(event)" aria-label="Tindakan folder: buat folder, muat naik, segar semula atau buka di Google Drive" class="lg:hidden bg-white text-[#0b2c6b] text-xs font-extrabold px-4 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Tindakan <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div id="menuTindakanDrive" class="hidden absolute right-3 top-full mt-2 w-64 bg-white text-slate-700 rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50">
+            <button onclick="tutupMenuTindakanDrive(); bukaModalCiptaFolder()" class="w-full flex items-center gap-3 px-4 text-sm font-bold text-left hover:bg-emerald-50 transition">
+              <i class="fa-solid fa-folder-plus text-emerald-600 w-5 text-center"></i> Folder Baharu
+            </button>
+            <button onclick="tutupMenuTindakanDrive(); document.getElementById('inputUploadBanyak').click()" class="w-full flex items-center gap-3 px-4 text-sm font-bold text-left hover:bg-blue-50 transition">
+              <i class="fa-solid fa-cloud-arrow-up text-blue-600 w-5 text-center"></i> Muat Naik Fail
+            </button>
+            <button onclick="tutupMenuTindakanDrive(); segarSemulaFolderSemasa()" class="w-full flex items-center gap-3 px-4 text-sm font-bold text-left hover:bg-amber-50 transition">
+              <i class="fa-solid fa-rotate text-amber-600 w-5 text-center"></i> Segar Semula
+            </button>
+            <button onclick="tutupMenuTindakanDrive(); window.open(document.getElementById('btnBukaDiDrive').href, '_blank')" class="w-full flex items-center gap-3 px-4 text-sm font-bold text-left hover:bg-yellow-50 transition">
+              <i class="fa-solid fa-up-right-from-square text-yellow-600 w-5 text-center"></i> Buka di Google Drive
+            </button>
+          </div>
         </div>
 
         <!-- BAR ALAT CANGGIH: BREADCRUMB + TAPIS JENIS + SUSUN + SUIS LIST/THUMBNAIL -->
-        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0">
+        <div id="barAlatDrive" class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs shrink-0">
           <!-- Breadcrumb -->
           <div id="driveBreadcrumbs" class="flex flex-wrap items-center gap-1.5 font-bold text-slate-600"></div>
 
           <!-- Kawalan Tapis, Susun & Paparan List/Thumbnail -->
           <div class="flex flex-wrap items-center gap-2">
             <select id="driveFilterKat" onchange="terapTapisSusun()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="semua">Semua Jenis Fail</option>
+              <option value="semua">Semua Fail</option>
               <option value="pdf">PDF</option>
               <option value="dokumen">Dokumen (Word/Docs)</option>
               <option value="excel">Hamparan (Excel/Sheets)</option>
@@ -570,10 +641,10 @@
             </select>
 
             <select id="driveSortBy" onchange="terapTapisSusun()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="nama_asc">Susun: Nama (A–Z)</option>
-              <option value="nama_desc">Susun: Nama (Z–A)</option>
-              <option value="tarikh_desc">Susun: Terkini</option>
-              <option value="saiz_desc">Susun: Saiz Terbesar</option>
+              <option value="nama_asc">Nama (A–Z)</option>
+              <option value="nama_desc">Nama (Z–A)</option>
+              <option value="tarikh_desc">Terkini</option>
+              <option value="saiz_desc">Saiz Terbesar</option>
             </select>
 
             <!-- SUIS PAPARAN THUMBNAIL / LIST -->
@@ -631,17 +702,43 @@
         <span><i class="fa-solid fa-phone mr-1 text-yellow-400"></i> <span id="ftrTel">05-8394123</span></span>
         <span><i class="fa-solid fa-envelope mr-1 text-yellow-400"></i> <span id="ftrEmel">smksb@moe.edu.my</span></span>
         <span><i class="fa-solid fa-globe mr-1 text-yellow-400"></i> <span id="ftrWeb">www.smksungaibayor.edu.my</span></span>
+        <button onclick="bukaModal('modalBantuan')" class="font-bold text-yellow-300 hover:text-yellow-200 underline underline-offset-2 min-h-[44px] inline-flex items-center px-2">Bantuan &amp; Cara Guna</button>
         <span class="bg-white text-[#0a2e73] font-extrabold px-2.5 py-0.5 rounded-md tracking-tight">MALAYSIA MADANI</span>
       </div>
     </div>
   </footer>
+
+  <!-- ==================== MODAL: BANTUAN & CARA GUNA (v3.4) ==================== -->
+  <div id="modalBantuan" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto">
+      <div class="bg-[#0b2c6b] text-white px-5 py-4 rounded-t-2xl flex items-center justify-between sticky top-0">
+        <div class="font-extrabold flex items-center gap-2"><i class="fa-solid fa-circle-question text-yellow-300"></i> Cara Guna Portal</div>
+        <button onclick="tutupModal('modalBantuan')" aria-label="Tutup" aria-label="Tutup bantuan" class="hover:text-yellow-300 min-w-[44px] min-h-[44px] flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-slate-700">
+        <div class="space-y-3">
+          <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center">1</span><p><b>Buka unit.</b> Ketik mana-mana unit — Pentadbiran, Kurikulum, HEM, Kokurikulum atau PPKI — untuk lihat fail Google Drive unit itu.</p></div>
+          <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center">2</span><p><b>Muat naik fail.</b> Dalam folder, ketik <b>+ Tindakan</b> kemudian <b>Muat Naik Fail</b>. Boleh juga seret fail terus ke kawasan folder.</p></div>
+          <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white font-extrabold flex items-center justify-center">3</span><p><b>Lihat Analitik.</b> Ketik <b>Analitik</b> untuk lihat jumlah murid, carta tingkatan, nisbah jantina dan rumusan automatik.</p></div>
+          <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-pink-600 text-white font-extrabold flex items-center justify-center">4</span><p><b>Daftar pelawat.</b> Ketik <b>Pelawat</b> di bawah untuk rekod kehadiran pelawat sekolah.</p></div>
+          <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-500 text-white font-extrabold flex items-center justify-center">5</span><p><b>Panel admin.</b> Ketik butang <b>Pentadbir</b> di atas untuk log masuk Master Admin dan kemas kini pengumuman, pautan serta reten.</p></div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+          <div class="font-extrabold text-amber-900 mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Data tak muncul?</div>
+          <p class="text-xs leading-relaxed">Semak sambungan internet anda, kemudian ketik <b>Segar</b> di bawah dan tunggu sebentar. Portal memaparkan data terakhir yang disimpan bila anda luar talian. Masih tak muncul? Hubungi Master Admin sekolah.</p>
+        </div>
+        <p class="text-xs text-slate-500">Data portal disimpan dalam Google Sheet &amp; Drive sekolah. Perubahan melalui portal dikemas kini serta-merta; perubahan terus dalam Sheet mengambil masa sehingga 5 minit untuk muncul.</p>
+        <button onclick="tutupModal('modalBantuan')" aria-label="Tutup" class="w-full bg-[#1045a1] hover:bg-[#0b2c6b] text-white font-bold py-3 rounded-xl shadow">Faham, Terima Kasih</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL: CIPTA FOLDER BAHARU ==================== -->
   <div id="modalCiptaFolder" class="fixed inset-0 bg-black/60 hidden z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
       <div class="bg-emerald-600 text-white px-5 py-3 flex justify-between items-center font-bold">
         <span><i class="fa-solid fa-folder-plus mr-2"></i> Cipta Folder Baharu</span>
-        <button onclick="tutupModal('modalCiptaFolder')" class="hover:text-yellow-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="tutupModal('modalCiptaFolder')" aria-label="Tutup" class="hover:text-yellow-200"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="prosesCiptaFolder(event)" class="p-5 space-y-3.5 text-sm">
         <div>
@@ -671,7 +768,7 @@
           <a id="previewBtnDrive" href="#" target="_blank" class="bg-[#facc15] hover:bg-yellow-300 text-[#0b2c6b] text-xs font-bold px-3 py-1.5 rounded-lg">
             <i class="fa-solid fa-up-right-from-square mr-1"></i> Buka Penuh
           </a>
-          <button onclick="tutupPreviewFail()" class="hover:text-yellow-300 px-1.5"><i class="fa-solid fa-xmark text-xl"></i></button>
+          <button onclick="tutupPreviewFail()" aria-label="Tutup pratonton" class="hover:text-yellow-300 px-1.5"><i class="fa-solid fa-xmark text-xl"></i></button>
         </div>
       </div>
       <div class="flex-1 bg-slate-900 relative">
@@ -685,7 +782,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
         <span><i class="fa-solid fa-folder-tree mr-2 text-yellow-300"></i> Pindah Fail / Folder</span>
-        <button onclick="tutupModal('modalPindahItem')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="tutupModal('modalPindahItem')" aria-label="Tutup" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="prosesPindahItem(event)" class="p-5 space-y-3.5 text-sm">
         <div class="bg-blue-50 p-2.5 rounded-lg text-xs font-bold text-[#0b2c6b]">
@@ -708,7 +805,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
       <div class="card-header-blue text-white px-5 py-3.5 flex justify-between items-center font-bold">
         <span><i class="fa-solid fa-shield-halved mr-2 text-yellow-300"></i> Log Masuk Master Admin</span>
-        <button onclick="tutupModal('modalLoginAdmin')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="tutupModal('modalLoginAdmin')" aria-label="Tutup" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="prosesLoginAdmin(event)" class="p-5 space-y-3.5 text-sm">
         <div>
@@ -736,7 +833,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button onclick="logKeluarAdmin()" class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full">Log Keluar</button>
-          <button onclick="tutupModal('modalAdminPanel')" class="hover:text-yellow-300 px-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+          <button onclick="tutupModal('modalAdminPanel')" aria-label="Tutup" class="hover:text-yellow-300 px-1"><i class="fa-solid fa-xmark text-xl"></i></button>
         </div>
       </div>
 
@@ -902,7 +999,7 @@
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
         <span><i class="fa-regular fa-calendar-days mr-2"></i> Takwim Sekolah Penuh (Google Calendar)</span>
-        <button onclick="tutupModal('modalKalendar')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="tutupModal('modalKalendar')" aria-label="Tutup" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div id="modalKalendarIsi" class="p-4 overflow-y-auto divide-y divide-slate-100"></div>
     </div>
@@ -912,7 +1009,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="bg-[#db2777] text-white px-5 py-3 flex justify-between items-center font-bold">
         <span><i class="fa-solid fa-users mr-2"></i> Buku Daftar Pelawat Digital</span>
-        <button onclick="tutupModal('modalPelawat')" class="hover:text-yellow-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="tutupModal('modalPelawat')" aria-label="Tutup" class="hover:text-yellow-200"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form id="formPelawat" onsubmit="hantarPelawat(event)" class="p-5 space-y-3 text-sm">
         <div><label class="block font-bold mb-1">Nama Penuh</label><input required id="pNama" class="w-full border rounded-lg px-3 py-2"></div>
@@ -928,7 +1025,7 @@
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
         <span><i class="fa-solid fa-bullhorn mr-2"></i> Semua Pengumuman</span>
-        <button onclick="tutupModal('modalPengumuman')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="tutupModal('modalPengumuman')" aria-label="Tutup" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div id="modalPengumumanIsi" class="p-4 overflow-y-auto divide-y divide-slate-100"></div>
     </div>
@@ -938,7 +1035,7 @@
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="card-header-blue text-white px-5 py-3 flex justify-between items-center font-bold">
         <span><i class="fa-solid fa-chart-simple mr-2"></i> Laporan Lengkap Reten Sekolah</span>
-        <button onclick="tutupModal('modalReten')" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button onclick="tutupModal('modalReten')" aria-label="Tutup" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div id="modalRetenIsi" class="p-4 overflow-y-auto"></div>
     </div>
@@ -1062,7 +1159,9 @@
       document.getElementById('esokTarikh').textContent = `${esok.getDate()} ${bulanBM[esok.getMonth()]} ${esok.getFullYear()}`;
     }
 
+    function hentiPutarSegar() { var ik = document.getElementById('ikonSegarBawah'); if (ik) ik.classList.remove('fa-spin'); }
     function muatDataDashboard(paparNotif = false) {
+      var ikSegar = document.getElementById('ikonSegarBawah'); if (ikSegar) ikSegar.classList.add('fa-spin');
       // v3 — Stale-while-revalidate: papar cache serta-merta, segarkan di latar tanpa sekat skrin.
       const cache = bacaCacheTempatan();
       if (cache) { renderDashboard(cache.data); kemasKiniStatus(cache.data); }
@@ -1078,14 +1177,22 @@
         .then(data => {
           simpanCacheTempatan(data);
           renderDashboard(data); kemasKiniStatus(data);
+          hentiPutarSegar();
           if (paparNotif) paparToast('Data pangkalan data berjaya disegerakkan.');
         })
         .catch(err => {
           setStatusSync('ralat', 'Ralat Sambungan');
+          hentiPutarSegar();
           if (!DATA_GLOBAL) {
-            const msg = `<div class="p-3 text-xs text-red-600 font-semibold">${esc(err.message)}</div>`;
-            document.getElementById('senaraiPengumuman').innerHTML = msg;
-            document.getElementById('senaraiKalendar').innerHTML = msg;
+            const kadRalat = `<div class="p-5 text-center">
+              <i class="fa-solid fa-wifi text-3xl text-red-400 mb-2"></i>
+              <div class="font-extrabold text-slate-700 text-sm">Tak dapat sambung ke pangkalan data</div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Semak sambungan internet anda, kemudian cuba lagi. Data terakhir akan dipaparkan bila sambungan pulih.</p>
+              <button onclick="muatDataDashboard(true)" class="mt-3 bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-5 py-2.5 rounded-lg shadow">Cuba Lagi</button>
+              <div class="text-[11px] text-slate-400 mt-2">${esc(err.message)}</div>
+            </div>`;
+            document.getElementById('senaraiPengumuman').innerHTML = kadRalat;
+            document.getElementById('senaraiKalendar').innerHTML = `<div class="p-4 text-center text-xs text-slate-500">Kalendar tidak dapat dimuat buat masa ini. <button onclick="muatDataDashboard(true)" class="font-bold text-[#1045a1] underline">Cuba lagi</button></div>`;
           } else {
             paparToast('Gagal segerak pelayan: ' + err.message + ' — paparan cache masih digunakan.', 'ralat');
           }
@@ -1101,6 +1208,13 @@
       // v3: beritahu pengguna bila luar talian — portal terus guna cache, bukan skrin kosong.
       window.addEventListener('offline', () => { setStatusSync('ralat', 'Luar Talian — paparan cache'); paparToast('Anda luar talian. Portal memaparkan data cache terakhir.', 'info'); });
       window.addEventListener('online', () => { paparToast('Sambungan pulih — menyegerak semula...', 'info'); muatDataDashboard(false); });
+      // v3.4: butang Kembali ke Atas — muncul selepas skrol 600px.
+      window.addEventListener('scroll', function() {
+        var b = document.getElementById('btnKeAtas'); if (!b) return;
+        var tunjuk = window.scrollY > 600;
+        b.classList.toggle('hidden', !tunjuk);
+        b.classList.toggle('flex', tunjuk);
+      }, { passive: true });
       // v3: prefetch folder Drive bila tetikus menghampiri butang unit — klik terasa serta-merta.
       document.querySelectorAll('[data-nav], [data-side]').forEach(btn => {
         btn.addEventListener('mouseenter', () => {
@@ -1375,6 +1489,7 @@
     }
 
     function bukaUnit(nama) {
+      if (typeof tutupMenuTindakanDrive === 'function') tutupMenuTindakanDrive();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       document.getElementById('paparanAnalitik').classList.add('hidden');
       UNIT_SEMASA = nama;
@@ -1393,7 +1508,7 @@
       document.getElementById('paparanUtama').classList.add('hidden');
       document.getElementById('paparanDriveUnit').classList.remove('hidden');
       document.getElementById('driveHeaderBar').className = `${WARNA_UNIT[nama] || 'card-header-blue'} text-white px-4 md:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0`;
-      document.getElementById('driveUnitTajuk').textContent = 'Folder Google Drive: ' + nama;
+      document.getElementById('driveUnitTajuk').textContent = (window.innerWidth < 1024 ? '' : 'Folder Google Drive: ') + nama;
       document.getElementById('driveUnitDesc').textContent = (info && info.penerangan) ? info.penerangan : 'Pengurus Fail Google Drive Sekolah';
 
       const fid = (info && info.folderId) ? info.folderId : (info && info.pautan ? info.pautan : '');
@@ -1523,7 +1638,7 @@
           <div class="py-14 text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/60">
             <i class="fa-regular fa-folder-open text-5xl mb-3 text-slate-300"></i>
             <div class="font-extrabold text-slate-600 text-base">Folder ini masih kosong</div>
-            <p class="text-xs mt-1 max-w-md mx-auto">Klik butang <b>Folder Baharu</b> atau <b>Muat Naik Fail</b> di atas — atau seret &amp; lepas terus mana-mana fail ke sini.</p>
+            <p class="text-xs mt-1 max-w-md mx-auto"><span class="hidden lg:inline">Klik butang <b>Folder Baharu</b> atau <b>Muat Naik Fail</b> di atas</span><span class="lg:hidden">Klik butang <b>+ Tindakan</b> di atas</span> — atau seret &amp; lepas terus mana-mana fail ke sini.</p>
             <div class="mt-4 flex flex-wrap justify-center gap-2">
               <button onclick="bukaModalCiptaFolder()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
                 <i class="fa-solid fa-folder-plus mr-1"></i> Cipta Folder Baharu
@@ -2329,12 +2444,19 @@
       });
     }
 
+    function togolMenuTindakanDrive(e) { if (e) e.stopPropagation(); document.getElementById('menuTindakanDrive').classList.toggle('hidden'); }
+    function tutupMenuTindakanDrive() { var m = document.getElementById('menuTindakanDrive'); if (m) m.classList.add('hidden'); }
+    document.addEventListener('click', function(e) {
+      var m = document.getElementById('menuTindakanDrive');
+      if (m && !m.classList.contains('hidden') && !m.contains(e.target) && !e.target.closest('#btnTindakanDrive')) m.classList.add('hidden');
+    });
+
     function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
   </script>
 
   <!-- NAVIGASI BAWAH TETAP (v3.1 — telefon sahaja, disorok di desktop) -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b2c6b] text-white border-t-2 border-yellow-400 shadow-2xl" style="padding-bottom: env(safe-area-inset-bottom);">
+  <nav id="navBawah" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b2c6b] text-white border-t-2 border-yellow-400 shadow-2xl" style="padding-bottom: env(safe-area-inset-bottom);">
     <div class="grid grid-cols-4 text-center">
       <button onclick="bukaUnit('Utama')" class="flex flex-col items-center gap-0.5 py-2.5 min-h-[56px] active:bg-white/10" aria-label="Utama">
         <i class="fa-solid fa-house text-lg"></i><span class="text-[10px] font-bold">Utama</span>
@@ -2346,9 +2468,14 @@
         <i class="fa-solid fa-users text-lg"></i><span class="text-[10px] font-bold">Pelawat</span>
       </button>
       <button onclick="muatDataDashboard(true)" class="flex flex-col items-center gap-0.5 py-2.5 min-h-[56px] active:bg-white/10" aria-label="Segar Semula">
-        <i class="fa-solid fa-rotate text-lg"></i><span class="text-[10px] font-bold">Segar</span>
+        <i id="ikonSegarBawah" class="fa-solid fa-rotate text-lg"></i><span class="text-[10px] font-bold">Segar</span>
       </button>
     </div>
   </nav>
+
+  <!-- BUTANG KEMBALI KE ATAS (v3.4 — muncul selepas skrol 600px) -->
+  <button id="btnKeAtas" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas halaman" class="hidden fixed right-4 z-40 w-12 h-12 rounded-full bg-[#0b2c6b] text-white shadow-2xl border-2 border-yellow-400 items-center justify-center">
+    <i class="fa-solid fa-arrow-up text-lg"></i>
+  </button>
 </body>
 </html>
