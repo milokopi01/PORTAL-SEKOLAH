@@ -142,7 +142,7 @@ function setupDatabase() {
     ['SLOGAN_BAWAH_SIDEBAR', 'Terus Melangkah Jaya', 'Subtajuk bawah sidebar'],
     ['KATA_HIKMAH', 'Usaha hari ini, kejayaan esok', 'Kata hikmah bawah tarikh'],
     ['TAJUK_RETEN', 'Reten Sebayu 2026', 'Tajuk jadual reten sekolah'],
-    ['CALENDAR_ID', 'primary', 'ID Google Calendar Takwim Sekolah'],
+    ['CALENDAR_ID', 'c_18ffddb61ee586880d8987d217bbaf299449c3c65982655816fd4724f71c640@group.calendar.google.com', 'ID Google Calendar Takwim Sekolah'],
     ['MOD_HEADER', 'standard', 'standard = teks+gambar kanan | penuh = banner penuh'],
     ['URL_HEADER_SEKOLAH', 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80', 'Gambar header atas sekolah'],
     ['URL_GAMBAR_HERO', 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80', 'Gambar bangunan pada banner hero'],

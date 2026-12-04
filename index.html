@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxVbkpX-kE53VCVR0_p3b08FF5JFgjVckIXY3cNc0n5NykJD5smHVWrON8TJVlAdUkemg/exec";</script>
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
@@ -190,6 +190,14 @@
       transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
     }
     #driveContentArea a:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(2,44,107,.2), 0 1px 3px rgba(2,44,107,.12) !important; }
+  </style>
+  <style>
+    /* v3.6 Kalendar Sekolah — pautan "Buka di Google Calendar" turut 3D seperti butang lain. */
+    #kalendarEmbedWrap a {
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 0 rgba(2,44,107,.25), 0 6px 12px rgba(2,44,107,.18) !important;
+      transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
+    }
+    #kalendarEmbedWrap a:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 0 rgba(2,44,107,.25), 0 2px 4px rgba(2,44,107,.15) !important; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen w-full flex flex-col pb-16 lg:pb-0">
@@ -472,7 +480,7 @@
           <div class="lg:col-span-4 bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden flex flex-col">
             <div class="card-header-blue text-white px-4 py-2.5 flex items-center justify-between shrink-0">
               <span class="font-bold text-sm 2xl:text-base flex items-center gap-2"><i class="fa-regular fa-calendar"></i> Kalendar Aktiviti</span>
-              <button onclick="bukaModal('modalKalendar')" class="bg-[#facc15] text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
+              <button onclick="tukarTabKalendar('senarai'); bukaModal('modalKalendar')" class="bg-[#facc15] text-[#0b2c6b] text-xs font-bold px-3 py-1 rounded-full hover:bg-yellow-300 transition">
                 Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
               </button>
             </div>
@@ -722,6 +730,7 @@
           <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white font-extrabold flex items-center justify-center">3</span><p><b>Lihat Analitik.</b> Ketik <b>Analitik</b> untuk lihat jumlah murid, carta tingkatan, nisbah jantina dan rumusan automatik.</p></div>
           <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-pink-600 text-white font-extrabold flex items-center justify-center">4</span><p><b>Daftar pelawat.</b> Ketik <b>Pelawat</b> di bawah untuk rekod kehadiran pelawat sekolah.</p></div>
           <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-500 text-white font-extrabold flex items-center justify-center">5</span><p><b>Panel admin.</b> Ketik butang <b>Pentadbir</b> di atas untuk log masuk Master Admin dan kemas kini pengumuman, pautan serta reten.</p></div>
+          <div class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-violet-600 text-white font-extrabold flex items-center justify-center">6</span><p><b>Lihat takwim.</b> Pada kad Takwim, ketik <b>Lihat Semua</b> — tab <b>Senarai Acara</b> tunjuk acara terdekat, tab <b>Kalendar Bulanan</b> tunjuk kalendar sekolah sebulan penuh.</p></div>
         </div>
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
           <div class="font-extrabold text-amber-900 mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Data tak muncul?</div>
@@ -860,7 +869,7 @@
               Masukkan <b>Calendar ID</b> takwim sekolah (cth: <code>c_xxxx@group.calendar.google.com</code> atau emel kalendar rasmi). Pastikan kalendar tersebut telah dikongsi (<i>Share &gt; See all event details</i>) dengan akaun pembina Apps Script.
             </p>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="admCalId" type="text" placeholder="Contoh: takwim.smksb@gmail.com atau c_xxxx@group.calendar.google.com" class="flex-1 border border-amber-400 rounded-lg px-3 py-2 bg-white font-semibold">
+              <input id="admCalId" type="text" placeholder="c_18ffddb61ee586880d8987d217bbaf299449c3c65982655816fd4724f71c640@group.calendar.google.com" class="flex-1 border border-amber-400 rounded-lg px-3 py-2 bg-white font-semibold">
               <button type="button" onclick="ujiKalendar()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 font-bold px-3.5 py-2 rounded-lg shrink-0">Uji Sambungan</button>
               <button type="button" onclick="simpanKalendarSahaja()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-lg shadow shrink-0">Simpan &amp; Tukar Kalendar</button>
             </div>
@@ -1001,7 +1010,16 @@
         <span><i class="fa-regular fa-calendar-days mr-2"></i> Takwim Sekolah Penuh (Google Calendar)</span>
         <button onclick="tutupModal('modalKalendar')" aria-label="Tutup" class="hover:text-yellow-300"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
+      <div class="flex gap-2 px-4 pt-3 bg-white shrink-0">
+        <button id="tabKalendarSenarai" onclick="tukarTabKalendar('senarai')" class="flex-1 min-h-[44px] rounded-lg bg-[#0b2c6b] text-white text-xs font-extrabold px-3 py-2">Senarai Acara</button>
+        <button id="tabKalendarBulan" onclick="tukarTabKalendar('bulan')" class="flex-1 min-h-[44px] rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold px-3 py-2">Kalendar Bulanan</button>
+      </div>
       <div id="modalKalendarIsi" class="p-4 overflow-y-auto divide-y divide-slate-100"></div>
+      <div id="kalendarEmbedWrap" class="hidden p-4 overflow-y-auto">
+        <iframe id="iframeKalendar" title="Kalendar Sekolah SMK Sungai Bayor" loading="lazy" src="https://calendar.google.com/calendar/embed?src=c_18ffddb61ee586880d8987d217bbaf299449c3c65982655816fd4724f71c640%40group.calendar.google.com&ctz=Asia%2FKuala_Lumpur&hl=ms&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&mode=MONTH&wkst=2" class="w-full h-[460px] md:h-[520px] rounded-xl border border-slate-200 bg-white"></iframe>
+        <p class="text-xs text-slate-500 mt-3 leading-relaxed">Jika kalendar kelihatan kosong atau minta log masuk, kalendar ini belum dibuka kepada umum. Buka Google Calendar &rarr; Settings &rarr; kalendar ini &rarr; <b>Access permissions</b> &rarr; tandakan <b>Make available to public</b> dan <b>See all event details</b>. Senarai acara di atas tetap berfungsi bila kalendar dikongsi dengan akaun pembina Apps Script.</p>
+        <a href="https://calendar.google.com/calendar/u/0?cid=c_18ffddb61ee586880d8987d217bbaf299449c3c65982655816fd4724f71c640%40group.calendar.google.com" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-3 bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-4 py-2.5 rounded-lg">Buka di Google Calendar <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+      </div>
     </div>
   </div>
 
@@ -2451,6 +2469,14 @@
       if (m && !m.classList.contains('hidden') && !m.contains(e.target) && !e.target.closest('#btnTindakanDrive')) m.classList.add('hidden');
     });
 
+    // v3.6: Tukar tab dalam modal Takwim — Senarai Acara / Kalendar Bulanan (embed Google Calendar).
+    function tukarTabKalendar(tab) {
+      const senarai = tab === 'senarai';
+      document.getElementById('modalKalendarIsi').classList.toggle('hidden', !senarai);
+      document.getElementById('kalendarEmbedWrap').classList.toggle('hidden', senarai);
+      document.getElementById('tabKalendarSenarai').className = 'flex-1 min-h-[44px] rounded-lg text-xs font-extrabold px-3 py-2 ' + (senarai ? 'bg-[#0b2c6b] text-white' : 'bg-slate-100 text-slate-600');
+      document.getElementById('tabKalendarBulan').className = 'flex-1 min-h-[44px] rounded-lg text-xs font-extrabold px-3 py-2 ' + (senarai ? 'bg-slate-100 text-slate-600' : 'bg-[#0b2c6b] text-white');
+    }
     function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
   </script>
