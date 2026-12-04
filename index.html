@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwVcWucj-z1WfaZGPykfEr8IB_dQAohdEXLOMkd0fNxwP5xhu_uXUL-YJcWbhH-Xf8Z4A/exec"; const KALENDAR_ID = "c_18ffddb61ee586880d8987d2177bbaf299449c3cb5982655816fd4724f71c640@group.calendar.google.com"; // v3.6.3: ID Google Calendar Takwim Rasmi SEBAYU — senarai depan, tab Senarai Acara, Analitik & Kalendar Bulanan SEMUA guna ID ini (bukan lagi CALENDAR_ID dalam Sheet)</script>
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
@@ -192,7 +192,7 @@
     #driveContentArea a:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(2,44,107,.2), 0 1px 3px rgba(2,44,107,.12) !important; }
   </style>
   <style>
-    /* v3.6.3 ID Kalendar di Baris 5 — pautan "Buka di Google Calendar" turut 3D seperti butang lain. */
+    /* v3.6.4 ID Kalendar Hanya di Code.gs Baris 5 — pautan "Buka di Google Calendar" turut 3D seperti butang lain. */
     #kalendarEmbedWrap a {
       box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 0 rgba(2,44,107,.25), 0 6px 12px rgba(2,44,107,.18) !important;
       transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
@@ -863,18 +863,16 @@
           <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-extrabold text-amber-950 flex items-center gap-2">
-                <i class="fa-regular fa-calendar-check text-amber-600 text-base"></i> Tukar Google Calendar ID (Takwim Sekolah)
+                <i class="fa-regular fa-calendar-check text-amber-600 text-base"></i> Google Calendar (Takwim Sekolah)
               </h3>
               <span id="badgeKalendarSemasa" class="text-[11px] font-bold bg-amber-200/80 text-amber-900 px-2.5 py-0.5 rounded-full">Kalendar Aktif: -</span>
             </div>
             <p class="text-[11px] text-amber-900/90">
-              Masukkan <b>Calendar ID</b> takwim sekolah (cth: <code>c_xxxx@group.calendar.google.com</code> atau emel kalendar rasmi). Pastikan kalendar tersebut telah dikongsi (<i>Share &gt; See all event details</i>) dengan akaun pembina Apps Script.
-              <b>Mulai v3.6.3:</b> senarai depan, tab Senarai Acara dan Analitik guna ID di <b>baris ke-5 fail index.html</b> — medan ini jadi sandaran sahaja (digunakan bila ID dalam kod gagal dibaca).
+              ID kalendar ditetapkan dalam <b>Code.gs baris ke-5</b> (<code>CALENDAR_ID</code>) — portal hanya baca ID dari situ, dan dari situ sahaja. Untuk tukar kalendar, ubah nilai itu dalam Code.gs dan deploy semula sebagai New version. Pastikan kalendar tersebut telah dikongsi (<i>Share &gt; See all event details</i>) dengan akaun pembina Apps Script, atau jadikannya awam.
             </p>
+            <div class="text-xs font-bold text-amber-900">ID aktif: <code id="teksIdKalendarAktif" class="break-all font-semibold">—</code></div>
             <div class="flex flex-col sm:flex-row gap-2">
-              <input id="admCalId" type="text" placeholder="c_18ffddb61ee586880d8987d2177bbaf299449c3cb5982655816fd4724f71c640@group.calendar.google.com" class="flex-1 border border-amber-400 rounded-lg px-3 py-2 bg-white font-semibold">
-              <button type="button" onclick="ujiKalendar()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 font-bold px-3.5 py-2 rounded-lg shrink-0">Uji Sambungan</button>
-              <button type="button" onclick="simpanKalendarSahaja()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-lg shadow shrink-0">Simpan &amp; Tukar Kalendar</button>
+              <button type="button" onclick="ujiKalendarKod()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 font-bold px-3.5 py-2 rounded-lg shrink-0">Uji Sambungan</button>
             </div>
             <div id="statusKalendarUji" class="text-xs font-bold text-amber-900"></div>
           </div>
@@ -1019,9 +1017,9 @@
       </div>
       <div id="modalKalendarIsi" class="p-4 overflow-y-auto divide-y divide-slate-100"></div>
       <div id="kalendarEmbedWrap" class="hidden p-4 overflow-y-auto">
-        <iframe id="iframeKalendar" title="Kalendar Sekolah SMK Sungai Bayor" loading="lazy" src="https://calendar.google.com/calendar/embed?src=c_18ffddb61ee586880d8987d2177bbaf299449c3cb5982655816fd4724f71c640%40group.calendar.google.com&ctz=Asia%2FKuala_Lumpur&hl=ms&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&mode=MONTH&wkst=2" class="w-full h-[460px] md:h-[520px] rounded-xl border border-slate-200 bg-white"></iframe>
+        <iframe id="iframeKalendar" title="Kalendar Sekolah SMK Sungai Bayor" loading="lazy" class="w-full h-[460px] md:h-[520px] rounded-xl border border-slate-200 bg-white"></iframe>
         <p class="text-xs text-slate-500 mt-3 leading-relaxed">Jika kalendar kelihatan kosong atau minta log masuk, kalendar ini belum dibuka kepada umum. Buka Google Calendar &rarr; Settings &rarr; kalendar ini &rarr; <b>Access permissions</b> &rarr; tandakan <b>Make available to public</b> dan <b>See all event details</b>. Senarai acara di atas tetap berfungsi bila kalendar dikongsi dengan akaun pembina Apps Script.</p>
-        <a id="pautanBukaKalendar" href="https://calendar.google.com/calendar/u/0?cid=c_18ffddb61ee586880d8987d2177bbaf299449c3cb5982655816fd4724f71c640%40group.calendar.google.com" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-3 bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-4 py-2.5 rounded-lg">Buka di Google Calendar <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <a id="pautanBukaKalendar" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-3 bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-4 py-2.5 rounded-lg">Buka di Google Calendar <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
       </div>
     </div>
   </div>
@@ -1077,29 +1075,9 @@
     let ITEM_PINDAH = null;
     const DRIVE_CACHE = {};
 
-    // v3.6.3: Kalendar Bulanan (iframe) + pautan "Buka di Google Calendar" ikut ID di baris ke-5 (KALENDAR_ID).
-    // Skrip ini di hujung body, jadi DOM sudah sedia — tetapkan sekali sahaja semasa mula.
-    (function tetapkanKalendarKod() {
-      if (typeof KALENDAR_ID !== 'string' || KALENDAR_ID.indexOf('@') < 0) return;
-      const fr = document.getElementById('iframeKalendar');
-      if (fr) fr.src = 'https://calendar.google.com/calendar/embed?src=' + encodeURIComponent(KALENDAR_ID) + '&ctz=Asia%2FKuala_Lumpur&hl=ms&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&mode=MONTH&wkst=2';
-      const pautan = document.getElementById('pautanBukaKalendar');
-      if (pautan) pautan.href = 'https://calendar.google.com/calendar/u/0?cid=' + encodeURIComponent(KALENDAR_ID);
-    })();
-
-    // v3.6.3: Senarai acara (kad depan + tab Senarai Acara + carian) guna ID di baris ke-5, bukan CALENDAR_ID Sheet.
-    // Dipanggil selepas muatan penuh dashboard. Jika panggilan ini gagal (cth rangkaian), senarai Sheet dikekalkan.
-    function muatKalendarDariKod() {
-      if (typeof KALENDAR_ID !== 'string' || KALENDAR_ID.indexOf('@') < 0) return;
-      panggilAPI('getKalendarRingkas', { calId: KALENDAR_ID }).then(res => {
-        if (!res || res.ralat || !res.senarai) return;
-        if (DATA_GLOBAL) DATA_GLOBAL.aktiviti = res;
-        renderKalendar(res);
-        const lencana = document.getElementById('badgeKalendarSemasa');
-        if (lencana && res.namaKalendar) lencana.textContent = 'Kalendar Aktif: ' + res.namaKalendar;
-        if (ANALITIK_DATA && !document.getElementById('paparanAnalitik').classList.contains('hidden')) renderAnalitik(ANALITIK_DATA);
-      }).catch(() => {});
-    }
+    // v3.6.4: ID kalendar TIDAK lagi di sini — portal hanya baca ID dari Code.gs baris ke-5
+    // (pemalar CALENDAR_ID). Iframe + pautan ditetapkan dalam renderKalendar() dari data
+    // backend (aktiviti.calendarId), dan senarai acara datang terus dari dashboard.
 
     const WARNA_UNIT = {
       Pentadbiran: 'bg-[#2563eb]',
@@ -1222,7 +1200,6 @@
         .then(data => {
           simpanCacheTempatan(data);
           renderDashboard(data); kemasKiniStatus(data);
-          muatKalendarDariKod(); // v3.6.3: senarai acara ikut ID baris ke-5 (ganti senarai Sheet)
           hentiPutarSegar();
           if (paparNotif) paparToast('Data pangkalan data berjaya disegerakkan.');
         })
@@ -1302,11 +1279,6 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: jenis === 'doughnut' || jenis === 'pie' } }, scales: (jenis === 'doughnut' || jenis === 'pie') ? {} : { y: { beginAtZero: true } } } });
     }
     function renderAnalitik(a) {
-      // v3.6.3: "5 Acara Terdekat" + KPI acara ikut kalendar kod (DATA_GLOBAL.aktiviti, sudah diganti
-      // oleh muatKalendarDariKod) — bukan acara dari CALENDAR_ID Sheet yang dikira pelayan.
-      if (DATA_GLOBAL && DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.senarai) {
-        a = Object.assign({}, a, { acaraTerdekat: DATA_GLOBAL.aktiviti.senarai.slice(0, 5), bilanganAcara60: DATA_GLOBAL.aktiviti.senarai.length });
-      }
       document.getElementById('lblAnalitikMasa').textContent = 'Dikemas kini ' + (a.dikemasKini || '') + (a.cacheHit ? ' • Cache pelayan' : '') + (a.masaMs != null ? ' • ' + a.masaMs + 'ms' : '');
       document.getElementById('kpiMurid').textContent = (a.jumlahMurid || 0).toLocaleString('ms-MY');
       document.getElementById('kpiKelas').textContent = a.bilanganKelas || 0;
@@ -1482,6 +1454,15 @@
       const namaSumber = obj.namaKalendar || obj.calendarId;
       const labelKalendar = document.getElementById('namaKalendarKad');
       if (labelKalendar && namaSumber) labelKalendar.textContent = 'Kalendar: ' + namaSumber;
+      // v3.6.4: Kalendar Bulanan (iframe) + pautan "Buka di Google Calendar" ditetapkan dari
+      // ID yang dihantar backend (aktiviti.calendarId — datang dari Code.gs baris ke-5).
+      // Tiada ID kalendar ditulis dalam fail ini lagi.
+      if (obj.calendarId) {
+        const fr = document.getElementById('iframeKalendar');
+        if (fr) fr.src = 'https://calendar.google.com/calendar/embed?src=' + encodeURIComponent(obj.calendarId) + '&ctz=Asia%2FKuala_Lumpur&hl=ms&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&mode=MONTH&wkst=2';
+        const pautan = document.getElementById('pautanBukaKalendar');
+        if (pautan) pautan.href = 'https://calendar.google.com/calendar/u/0?cid=' + encodeURIComponent(obj.calendarId);
+      }
       if (obj.ralat) {
         document.getElementById('senaraiKalendar').innerHTML = `<div class="p-3 text-xs text-red-600 font-semibold">${esc(obj.ralat)}</div>`;
         return;
@@ -2252,9 +2233,10 @@
     function isiBorangAdmin() {
       if (!DATA_GLOBAL) return;
       const t = DATA_GLOBAL.tetapan || {};
-      const calNama = (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.namaKalendar) ? DATA_GLOBAL.aktiviti.namaKalendar : (t.CALENDAR_ID || 'primary');
+      const calNama = (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.namaKalendar) ? DATA_GLOBAL.aktiviti.namaKalendar : '—';
       document.getElementById('badgeKalendarSemasa').textContent = 'Kalendar Aktif: ' + calNama;
-      document.getElementById('admCalId').value = t.CALENDAR_ID || 'primary';
+      const teksId = document.getElementById('teksIdKalendarAktif');
+      if (teksId) teksId.textContent = (DATA_GLOBAL.aktiviti && DATA_GLOBAL.aktiviti.calendarId) || '—';
       document.getElementById('admModHeader').value = t.MOD_HEADER || 'standard';
       document.getElementById('admNamaSekolah').value = t.NAMA_SEKOLAH || '';
       document.getElementById('admMoto').value = t.MOTO_SEKOLAH || '';
@@ -2335,30 +2317,12 @@
       reader.readAsDataURL(file);
     }
 
-    function ujiKalendar() {
-      const calId = document.getElementById('admCalId').value.trim();
+    // v3.6.4: uji sambungan ke kalendar TETAP (Code.gs baris ke-5) — tiada lagi medan ID untuk diuji/diubah
+    function ujiKalendarKod() {
       const box = document.getElementById('statusKalendarUji');
-      box.textContent = 'Sedang menguji sambungan Google Calendar...';
-      panggilAPI('ujiSambunganKalendar', { calId }, ADMIN_AUTH).then(res => {
+      box.textContent = 'Sedang menguji sambungan Google Calendar (Code.gs baris ke-5)...';
+      panggilAPI('ujiSambunganKalendar', {}, ADMIN_AUTH).then(res => {
         box.textContent = (res.ok ? '✅ ' : '❌ ') + res.mesej;
-      });
-    }
-
-    function simpanKalendarSahaja() {
-      const calId = document.getElementById('admCalId').value.trim() || 'primary';
-      const box = document.getElementById('statusKalendarUji');
-      box.textContent = 'Menyimpan & menyegerakkan takwim baharu...';
-      panggilAPI('simpanKalendarIdAdmin', { calId }, ADMIN_AUTH).then(res => {
-        box.textContent = (res.ok ? '✅ ' : '⚠️ ') + res.mesej;
-        if (res.aktiviti) {
-          DATA_GLOBAL.tetapan.CALENDAR_ID = res.calendarId;
-          DATA_GLOBAL.aktiviti = res.aktiviti;
-          renderKalendar(res.aktiviti);
-          document.getElementById('admCalId').value = res.calendarId;
-          document.getElementById('badgeKalendarSemasa').textContent = 'Kalendar Aktif: ' + (res.aktiviti.namaKalendar || res.calendarId);
-          simpanCacheTempatan(DATA_GLOBAL);
-        }
-        paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
       });
     }
 
@@ -2372,7 +2336,6 @@
 
     function simpanTetapan() {
       const payload = {
-        CALENDAR_ID: document.getElementById('admCalId').value.trim() || 'primary',
         MOD_HEADER: document.getElementById('admModHeader').value,
         NAMA_SEKOLAH: document.getElementById('admNamaSekolah').value.trim(),
         MOTO_SEKOLAH: document.getElementById('admMoto').value.trim(),
@@ -2508,7 +2471,7 @@
       if (m && !m.classList.contains('hidden') && !m.contains(e.target) && !e.target.closest('#btnTindakanDrive')) m.classList.add('hidden');
     });
 
-    // v3.6.3: Tukar tab dalam modal Takwim — Senarai Acara / Kalendar Bulanan (embed Google Calendar).
+    // v3.6.4: Tukar tab dalam modal Takwim — Senarai Acara / Kalendar Bulanan (embed Google Calendar).
     function tukarTabKalendar(tab) {
       const senarai = tab === 'senarai';
       document.getElementById('modalKalendarIsi').classList.toggle('hidden', !senarai);

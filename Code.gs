@@ -2,6 +2,7 @@
 // KONFIGURASI PANGKALAN DATA, GOOGLE DRIVE & MASTER ADMIN (VERSI 2 - PRO)
 // =========================================================================
 const SPREADSHEET_ID = '1T5GI_JYv6w1wWSEvkvzrUP7c0wD8bcRg7NrC33C6z6U';
+const CALENDAR_ID = 'c_18ffddb61ee586880d8987d2177bbaf299449c3cb5982655816fd4724f71c640@group.calendar.google.com'; // v3.3: SATU-SATUNYA sumber ID kalendar Takwim Rasmi SEBAYU — semua bacaan kalendar (dashboard, ringkas, analitik, uji) guna pemalar ini sahaja; JANGAN baca dari Sheet, panel admin atau parameter
 const DRIVE_FOLDER_ID = '1rlBY-1oMe8jJIYmk1GBDaAHFkFoWUXZp';
 const ADMIN_USER_DEFAULT = 'admin';
 const ADMIN_PASS_DEFAULT = '202020';
@@ -92,10 +93,9 @@ function handleApiCall(action, auth, payload) {
     case 'getDashboardRingan': return getDashboardRingan();
     case 'getAnalitik': return getAnalitikData();
     case 'getStatusSistem': return getStatusSistem();
-    case 'getKalendarRingkas': return getKalendarAktivitiCached(p.calId || 'primary', 60);
+    case 'getKalendarRingkas': return getKalendarAktivitiCached(CALENDAR_ID, 60);
     case 'loginMasterAdmin': return loginMasterAdmin(p.user, p.pass);
-    case 'ujiSambunganKalendar': return ujiSambunganKalendar(auth, p.calId);
-    case 'simpanKalendarIdAdmin': return simpanKalendarIdAdmin(auth, p.calId);
+    case 'ujiSambunganKalendar': return ujiSambunganKalendar(auth);
     case 'simpanTetapanAdmin': return simpanTetapanAdmin(auth, p);
     case 'uploadGambarKeDrive': return uploadGambarKeDrive(auth, p.base64, p.namaFail, p.mime, p.kunci);
     case 'janaSubfolderUnitAdmin': return janaSubfolderUnitAdmin(auth);
@@ -142,8 +142,7 @@ function setupDatabase() {
     ['SLOGAN_BAWAH_SIDEBAR', 'Terus Melangkah Jaya', 'Subtajuk bawah sidebar'],
     ['KATA_HIKMAH', 'Usaha hari ini, kejayaan esok', 'Kata hikmah bawah tarikh'],
     ['TAJUK_RETEN', 'Reten Sebayu 2026', 'Tajuk jadual reten sekolah'],
-    // v3.2: ID dibetulkan — v3.1 tersilap taip (satu aksara '7' tercicir); hanya kesan pada Sheet baharu
-    ['CALENDAR_ID', 'c_18ffddb61ee586880d8987d2177bbaf299449c3cb5982655816fd4724f71c640@group.calendar.google.com', 'ID Google Calendar Takwim Sekolah'],
+    // v3.3: baris CALENDAR_ID dibuang dari seed — ID kalendar kini hanya di baris ke-5 (pemalar CALENDAR_ID); Sheet tidak lagi dibaca untuk kalendar
     ['MOD_HEADER', 'standard', 'standard = teks+gambar kanan | penuh = banner penuh'],
     ['URL_HEADER_SEKOLAH', 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80', 'Gambar header atas sekolah'],
     ['URL_GAMBAR_HERO', 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80', 'Gambar bangunan pada banner hero'],
@@ -627,7 +626,7 @@ function getDashboardData() {
     }
   });
 
-  const calId = tetapan['CALENDAR_ID'] || 'primary';
+  const calId = CALENDAR_ID; // v3.3: hanya baca pemalar baris ke-5 — bukan lagi tetapan['CALENDAR_ID'] dari Sheet
   const aktiviti = getKalendarAktivitiCached(calId, 60);
 
   const hasil = {
@@ -800,31 +799,15 @@ function getKalendarAktiviti(calendarId, hari) {
   }
 }
 
-function ujiSambunganKalendar(auth, calId) {
+// v3.3: uji sambungan ke kalendar TETAP (pemalar CALENDAR_ID baris ke-5) — tidak terima ID dari luar
+function ujiSambunganKalendar(auth) {
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
-  const res = getKalendarAktiviti(calId);
+  const res = getKalendarAktiviti(CALENDAR_ID);
   if (res.ralat) return { ok: false, mesej: res.ralat };
   return {
     ok: true,
     calendarId: res.calendarId,
     mesej: 'Berjaya bersambung ke kalendar "' + res.namaKalendar + '". Dijumpai ' + res.senarai.length + ' acara dalam tempoh 120 hari akan datang.'
-  };
-}
-
-function simpanKalendarIdAdmin(auth, calId) {
-  if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
-  batalCacheDashboard();
-  const idBersih = ekstrakCalendarId(calId);
-  simpanTetapanAdmin(auth, { CALENDAR_ID: idBersih });
-  const aktiviti = getKalendarAktiviti(idBersih);
-  if (aktiviti.ralat) {
-    return { ok: false, calendarId: idBersih, aktiviti, mesej: 'Calendar ID disimpan, tetapi amaran: ' + aktiviti.ralat };
-  }
-  return {
-    ok: true,
-    calendarId: idBersih,
-    aktiviti,
-    mesej: 'Kalendar ditukar kepada "' + aktiviti.namaKalendar + '" (' + aktiviti.senarai.length + ' acara ditemui).'
   };
 }
 
@@ -854,7 +837,7 @@ function simpanTetapanAdmin(auth, objTetapan) {
 
     Object.keys(objTetapan).forEach(kunci => {
       if (kunci === 'ADMIN_CRED') return;
-      const nilai = kunci === 'CALENDAR_ID' ? ekstrakCalendarId(objTetapan[kunci]) : objTetapan[kunci];
+      const nilai = objTetapan[kunci]; // v3.3: tiada lagi kes khas CALENDAR_ID — ID kalendar hanya di baris ke-5, bukan dalam Tetapan
       let jumpa = false;
       for (let i = 0; i < data.length; i++) {
         if (data[i][0] === kunci) {
@@ -988,4 +971,53 @@ function simpanPelawat(data) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// =========================================================================
+// UJIAN MANUAL GOOGLE CALENDAR (v3.4) — jalankan terus dari editor Apps Script
+// Cara guna:
+//   1. Buka Apps Script (Extensions > Apps Script) → tampal Code.gs ini.
+//   2. Di bar atas editor, pilih fungsi "ujiKalendarManual" → klik Run.
+//   3. Kali pertama: Google minta kebenaran akses Calendar — klik Allow
+//      (jika ada skrin amaran "Google hasn't verified this app": Advanced →
+//      Go to <nama projek> (unsafe) → Allow).
+//   4. Lihat keputusan: View > Logs (atau Executions > klik run berkenaan).
+// Fungsi ini uji LALUAN SEBENAR portal (getKalendarAktiviti) + laporkan
+// akaun yang menjalankan skrip (akaun yang perlu diberi akses kalendar).
+// =========================================================================
+function ujiKalendarManual() {
+  Logger.log('========== UJIAN GOOGLE CALENDAR — PORTAL SMK SUNGAI BAYOR ==========');
+  Logger.log('ID kalendar (Code.gs baris ke-5): ' + CALENDAR_ID);
+  try {
+    var emel = Session.getActiveUser().getEmail();
+    Logger.log('Akaun yang menjalankan skrip ini: ' + (emel || '(tidak dapat dibaca)'));
+    if (emel) Logger.log('Akaun inilah yang mesti diberi akses "See all event details" pada kalendar Takwim, ATAU kalendar mesti dijadikan awam.');
+  } catch (e) {
+    Logger.log('Akaun tidak dapat dibaca: ' + e.message);
+  }
+  // Uji laluan sebenar portal — baca segar, tanpa cache
+  var hasil = getKalendarAktiviti(CALENDAR_ID, 60);
+  if (hasil.ralat) {
+    Logger.log('❌ KALENDAR TIDAK BERFUNGSI: ' + hasil.ralat);
+    Logger.log('Tindakan: (1) semak ID di baris ke-5 tepat; (2) dalam Google Calendar, buka Settings kalendar Takwim Rasmi SEBAYU > Share with specific people > tambah emel akaun di atas dengan "See all event details", ATAU tandakan "Make available to public".');
+    Logger.log('Nota: suapan awam kalendar ini pernah disahkan hidup (87 acara), jadi jika ujian ini gagal, puncanya hampir pasti perkongsian kalendar dengan akaun ini, bukan ID.');
+    return hasil;
+  }
+  Logger.log('✅ KALENDAR BERFUNGSI — nama kalendar: "' + hasil.namaKalendar + '"');
+  Logger.log('Acara dalam 60 hari akan datang: ' + hasil.senarai.length);
+  hasil.senarai.slice(0, 10).forEach(function (ev, i) {
+    Logger.log('  ' + (i + 1) + '. ' + ev.tarikhPenuh + ' — ' + ev.tajuk + ' (' + ev.masa + ')');
+  });
+  if (hasil.senarai.length > 10) Logger.log('  ... dan ' + (hasil.senarai.length - 10) + ' acara lagi.');
+  // Buang cache lama supaya portal terus tunjuk acara baharu (tanpa tunggu 10 minit)
+  try {
+    cacheBuang('kalendar_' + CALENDAR_ID + '_60');
+    batalCacheDashboard();
+    Logger.log('Cache lama dibuang — muat semula portal dan acara patut muncul.');
+  } catch (e) {
+    Logger.log('Cache tidak dapat dibuang (' + e.message + ') — portal akan kemas kini sendiri dalam 10 minit.');
+  }
+  Logger.log('Jika ujian ini LULUS tetapi portal masih kosong, masalahnya di Web App: deploy Code.gs ini sebagai New version dan pastikan URL Web App dalam index.html baris ke-5 betul.');
+  Logger.log('========== TAMAT UJIAN ==========');
+  return hasil;
 }
