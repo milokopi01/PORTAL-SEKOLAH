@@ -2,11 +2,15 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <script>const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz5Lna3GAJ_-W2RSYlO18RdhgzuHcX8p5wpdGr5dpEs9CfT7GDhqMDdr8392aAIIvkg2Q/exec";</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>const WEB_APP_URL = "TAMPAL_WEB_APP_URL_ANDA_DI_SINI";</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <base target="_top">
   <title>Portal Pengurusan Digital - SMK Sungai Bayor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -32,9 +36,72 @@
     ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
     .unit-active-ring { box-shadow: 0 0 0 3px #facc15, 0 8px 18px rgba(0,0,0,0.22); transform: translateX(3px); }
     .drop-active { border: 2px dashed #2563eb !important; background-color: #eff6ff !important; }
+    /* ===== v3.1 MESRA TELEFON — skrol licin, sentuhan besar, tiada limpahan ===== */
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
+    button, a, select, input, label { touch-action: manipulation; }
+    * { -webkit-tap-highlight-color: transparent; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .skeleton::after, .animate-pulse { animation: none !important; }
+    }
+    @media (max-width: 1023.5px) {
+      /* Sidebar penuh di telefon menolak dashboard jauh ke bawah — jadikan bar unit mendatar yang boleh diseret */
+      aside.sidebar-bg { padding: 8px 12px 10px; }
+      aside.sidebar-bg #txtSloganSidebar { display: none; }
+      aside.sidebar-bg .side-footer { display: none; }
+      aside.sidebar-bg .space-y-2\.5 { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      aside.sidebar-bg .space-y-2\.5::-webkit-scrollbar { display: none; }
+      aside.sidebar-bg .space-y-2\.5 > * { flex: 0 0 auto; width: auto; margin-top: 0 !important; }
+      aside.sidebar-bg .side-nav-btn, aside.sidebar-bg button { min-height: 44px; padding-left: 14px; padding-right: 14px; white-space: nowrap; }
+      aside.sidebar-bg .side-nav-btn .fa-chevron-right { display: none; }
+      /* Header padat: logo kecil, teks admin disorok — hanya ikon */
+      header { height: 76px !important; }
+      #hdrLeftLogos > div { width: 40px !important; height: 40px !important; }
+      #hdrLeftLogos > div i { font-size: 1.25rem !important; }
+      #hdrCenterTitle .font-script { font-size: 1.15rem !important; }
+      #hdrNamaSekolah { font-size: 1rem !important; }
+      #lblAdminSub, #lblAdminTitle { display: none; }
+      /* Bar atas: butang boleh diseret mendatar, sasaran sentuhan 44px */
+      .top-nav-btn { min-height: 44px; flex-shrink: 0; }
+      nav .overflow-x-auto { scrollbar-width: none; }
+      nav .overflow-x-auto::-webkit-scrollbar { display: none; }
+      /* Hero: teks penuh lebar, gambar jadi latar pudar — bukan lagi menindih teks */
+      #heroSchoolImg { opacity: .22; width: 100% !important; }
+      /* Kad pautan 2 kolum di telefon (3 kolum terlalu sempit), kad KPI kekal 2 kolum */
+      /* Jadual & Drive: skrol mendatar licin dengan momentum iOS */
+      .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+      /* Toast naik atas navigasi bawah supaya tidak tertutup */
+      #toastBox { bottom: 78px !important; left: 12px; right: 12px; max-width: none; }
+      /* Modal: hampir penuh skrin, tidak terpotong di telefon kecil */
+      .fixed.inset-0.z-50 > div { max-height: 92vh; }
+    }
+    @media (max-width: 640px) {
+      /* Elak iOS zum automatik bila ketik medan (fon <16px punca zum) */
+      input, select, textarea { font-size: 16px !important; }
+      /* Sasaran sentuhan utama: butang, pautan kad & kawalan Drive sekurang-kurangnya 44px */
+      .top-nav-btn, .side-nav-btn, #driveHeaderBar button, #driveHeaderBar label, #driveHeaderBar a { min-height: 44px; }
+      #driveHeaderBar { gap: 8px; }
+      #driveHeaderBar .text-sm { font-size: 0.85rem; }
+      /* Thumbnail Drive lebih pendek di telefon supaya lebih banyak fail nampak sekali skrol */
+      #driveContentArea .h-36 { height: 7rem; }
+      /* Carta Analitik: tinggi lebih rendah supaya tidak perlu skrol panjang */
+      #paparanAnalitik .h-64 { height: 13rem; }
+      /* Tajuk kad dashboard lebih kecil sedikit */
+      main h2 { font-size: 1.25rem; }
+    }
+    /* v3: skeleton — paparan nampak serta-merta sementara data disegerak di latar */
+    .skeleton { position: relative; overflow: hidden; background: #e2e8f0; border-radius: 0.75rem; }
+    .skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: shimmer 1.2s infinite; }
+    @keyframes shimmer { 100% { transform: translateX(100%); } }
+    @media print {
+      header, nav, aside, footer, .no-print { display: none !important; }
+      body { background: #fff; }
+      #paparanAnalitik { display: block !important; }
+    }
   </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen w-full flex flex-col">
+<body class="text-slate-800 antialiased min-h-screen w-full flex flex-col pb-16 lg:pb-0">
 
   <!-- TOAST NOTIFIKASI LICIN -->
   <div id="toastBox" class="fixed bottom-5 right-5 z-[99] hidden max-w-sm px-4 py-3 rounded-xl shadow-2xl text-white text-xs md:text-sm font-bold flex items-center gap-2.5 transition-all"></div>
@@ -93,6 +160,9 @@
         <button data-nav="Utama" onclick="bukaUnit('Utama')" class="top-nav-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#facc15] text-[#0b2c6b] font-bold shadow transition">
           <i class="fa-solid fa-house"></i> Utama
         </button>
+        <button data-nav="Analitik" onclick="bukaAnalitik()" class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
+          <i class="fa-solid fa-chart-line"></i> Analitik
+        </button>
         <button data-nav="Pentadbiran" onclick="bukaUnit('Pentadbiran')" class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/15 transition">
           <i class="fa-solid fa-gear"></i> Pentadbiran
         </button>
@@ -142,6 +212,10 @@
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/85 flex items-center justify-center"><i class="fa-solid fa-house text-xs"></i></span> Utama</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
+          <button data-side="Analitik" onclick="bukaAnalitik()" class="side-nav-btn w-full flex items-center justify-between bg-[#0ea5e9] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
+            <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-chart-line text-xs"></i></span> Analitik Data</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
           <button data-side="Pentadbiran" onclick="bukaUnit('Pentadbiran')" class="side-nav-btn w-full flex items-center justify-between bg-[#2563eb] text-white px-3 py-2.5 rounded-full shadow-md hover:brightness-110 transition">
             <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-gear text-xs"></i></span> Pentadbiran</span>
             <i class="fa-solid fa-chevron-right text-xs"></i>
@@ -169,7 +243,7 @@
         </div>
       </div>
 
-      <div class="mt-8 pt-4 border-t border-blue-400/20 text-center">
+      <div class="side-footer mt-8 pt-4 border-t border-blue-400/20 text-center">
         <i class="fa-solid fa-school text-4xl text-yellow-400/40 mb-1"></i>
         <div id="sideNamaSekolah" class="font-script text-2xl text-white leading-none">SMK Sungai Bayor</div>
         <div id="sideSubSlogan" class="text-[11px] text-blue-200 italic mt-0.5">Terus Melangkah Jaya</div>
@@ -188,7 +262,7 @@
             <img id="heroSchoolImg" src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80"
                  class="absolute right-0 top-0 h-full w-3/5 object-cover" alt="Bangunan Sekolah">
             <div class="hero-curve absolute inset-0"></div>
-            <div class="relative z-10 pl-8 pr-4 py-5 max-w-[68%]">
+            <div class="relative z-10 pl-5 sm:pl-8 pr-4 py-5 max-w-[94%] sm:max-w-[68%]">
               <div class="font-script text-2xl md:text-3xl 2xl:text-4xl text-[#1045a1] leading-none">Selamat Datang ke</div>
               <h2 id="heroNamaSekolah" class="text-2xl md:text-3xl 2xl:text-4xl font-extrabold text-[#0b2c6b] tracking-tight mt-0.5">SMK SUNGAI BAYOR</h2>
               <div id="heroMoto" class="inline-block mt-2 bg-gradient-to-r from-yellow-300 via-yellow-200 to-transparent px-3 py-1 rounded-l-md text-xs md:text-sm 2xl:text-base font-bold italic text-[#0b2c6b]">
@@ -243,7 +317,7 @@
             <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm 2xl:text-base flex items-center gap-2 shrink-0">
               <i class="fa-solid fa-star text-yellow-300"></i> Pautan Pantas
             </div>
-            <div id="gridPautanPantas" class="grid grid-cols-3 gap-2.5 p-3 flex-1 items-stretch"></div>
+            <div id="gridPautanPantas" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 flex-1 items-stretch"></div>
           </div>
         </div>
 
@@ -312,6 +386,86 @@
               <div class="p-4 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyegerak Google Calendar...</div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAPARAN ANALITIK (v3 — PUSAT ANALITIK KORPORAT) ==================== -->
+      <div id="paparanAnalitik" class="hidden flex-1 flex flex-col gap-3.5 2xl:gap-4">
+        <div class="bg-white rounded-2xl shadow-md border border-blue-100 px-4 md:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg md:text-xl font-extrabold text-[#0b2c6b] flex items-center gap-2"><i class="fa-solid fa-chart-line text-sky-600"></i> Pusat Analitik Data Sekolah</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Data dikira di pelayan (Google Sheets + Kalendar) — carta dikemas kini automatik setiap kali data berubah. <span id="lblAnalitikMasa" class="font-bold text-blue-700"></span></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="pilihJenisCartaTingkatan" onchange="tukarJenisCartaTingkatan()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold outline-none">
+              <option value="bar">Carta: Bar</option>
+              <option value="line">Carta: Garisan</option>
+            </select>
+            <button onclick="muatAnalitik(true)" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow"><i class="fa-solid fa-rotate mr-1"></i> Segar Semula</button>
+            <button onclick="eksportCSVAnalitik()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow"><i class="fa-solid fa-file-csv mr-1"></i> Eksport CSV</button>
+            <button onclick="cetakLaporanAnalitik()" class="bg-[#1045a1] hover:bg-[#0b2c6b] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow"><i class="fa-solid fa-print mr-1"></i> Cetak Laporan</button>
+          </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Jumlah Murid</div><div id="kpiMurid" class="text-2xl 2xl:text-3xl font-extrabold text-[#0b2c6b] mt-1">—</div><div class="text-[11px] text-slate-500 mt-0.5">Semua tingkatan</div></div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Bilangan Kelas</div><div id="kpiKelas" class="text-2xl 2xl:text-3xl font-extrabold text-[#0b2c6b] mt-1">—</div><div class="text-[11px] text-slate-500 mt-0.5">Dalam Reten Sekolah</div></div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Murid Lelaki</div><div id="kpiLelaki" class="text-2xl 2xl:text-3xl font-extrabold text-blue-700 mt-1">—</div><div id="kpiLelakiPct" class="text-[11px] text-slate-500 mt-0.5">—</div></div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Murid Perempuan</div><div id="kpiPerempuan" class="text-2xl 2xl:text-3xl font-extrabold text-pink-600 mt-1">—</div><div id="kpiPerempuanPct" class="text-[11px] text-slate-500 mt-0.5">—</div></div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Pengumuman</div><div id="kpiPengumuman" class="text-2xl 2xl:text-3xl font-extrabold text-amber-600 mt-1">—</div><div id="kpiPencapaian" class="text-[11px] text-slate-500 mt-0.5">—</div></div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4"><div class="text-[11px] font-bold text-slate-500 uppercase">Acara 60 Hari</div><div id="kpiAcara" class="text-2xl 2xl:text-3xl font-extrabold text-emerald-600 mt-1">—</div><div class="text-[11px] text-slate-500 mt-0.5">Google Calendar</div></div>
+        </div>
+
+        <!-- INSIGHT AUTO -->
+        <div class="bg-gradient-to-r from-[#0b2c6b] to-[#1045a1] text-white rounded-2xl shadow-md p-4 md:p-5">
+          <h3 class="font-extrabold text-sm md:text-base flex items-center gap-2"><i class="fa-solid fa-lightbulb text-yellow-300"></i> Rumusan Automatik — Apa Data Ini Beritahu Kita</h3>
+          <ul id="senaraiInsight" class="mt-2.5 space-y-1.5 text-xs md:text-sm font-medium text-blue-50"></ul>
+        </div>
+
+        <!-- CARTA -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4">
+            <h3 class="font-extrabold text-sm text-[#0b2c6b] mb-1">Murid Mengikut Tingkatan</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Jumlah murid + bilangan kelas setiap tingkatan.</p>
+            <div class="h-64"><canvas id="cartaTingkatan"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4">
+            <h3 class="font-extrabold text-sm text-[#0b2c6b] mb-1">Nisbah Jantina</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Lelaki vs Perempuan (LM+LL vs PM+PL).</p>
+            <div class="h-64 flex justify-center"><canvas id="cartaJantina"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4">
+            <h3 class="font-extrabold text-sm text-[#0b2c6b] mb-1">8 Kelas Paling Ramai</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Kelas dengan enrolmen tertinggi — bantu perancangan bilik &amp; guru.</p>
+            <div class="h-64"><canvas id="cartaKelas"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 p-4">
+            <h3 class="font-extrabold text-sm text-[#0b2c6b] mb-1">Pengumuman Mengikut Kategori</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Penting / Info / Kokurikulum / Akademik.</p>
+            <div class="h-64 flex justify-center"><canvas id="cartaKategori"></canvas></div>
+          </div>
+        </div>
+
+        <!-- JADUAL + ACARA TERDEKAT -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+            <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm">Jadual Penuh Mengikut Tingkatan</div>
+            <div class="overflow-x-auto"><table class="w-full text-xs text-left">
+              <thead><tr class="bg-blue-50 text-[#0b2c6b]"><th class="p-2.5">Tingkatan</th><th class="p-2.5 text-center">Kelas</th><th class="p-2.5 text-center">Lelaki</th><th class="p-2.5 text-center">Perempuan</th><th class="p-2.5 text-center">Jumlah</th><th class="p-2.5 text-center">% </th></tr></thead>
+              <tbody id="jadualAnalitikTing" class="divide-y divide-slate-100"></tbody>
+            </table></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+            <div class="card-header-blue text-white px-4 py-2.5 font-bold text-sm">5 Acara Terdekat</div>
+            <div id="senaraiAcaraTerdekat" class="divide-y divide-slate-100 p-3"></div>
+          </div>
+        </div>
+
+        <!-- STATUS SISTEM -->
+        <div class="bg-white rounded-2xl shadow-md border border-blue-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+          <span><i class="fa-solid fa-server text-blue-600 mr-1"></i> Status Sistem: <span id="lblStatusSistem">Menyemak...</span></span>
+          <span id="lblStatusDetail" class="text-slate-500"></span>
         </div>
       </div>
 
@@ -750,6 +904,9 @@
 
   <script>
     const CACHE_KEY = 'PORTAL_SMKSB_CACHE_V3';
+    const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minit — cache tempatan tamat sendiri, data lama tidak kekal
+    let ANALITIK_DATA = null;
+    let CARTA = {};
     const VIEW_MODE_KEY = 'PORTAL_SMKSB_DRIVE_VIEW';
     let DATA_GLOBAL = null;
     let ADMIN_AUTH = null;
@@ -809,21 +966,46 @@
       }
       let ralatAkhir;
       for (let i = 0; i <= percubaan; i++) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000); // v3: had 10 saat — jangan gantung selama-lamanya
         try {
+          const mula = performance.now();
           const res = await fetch(WEB_APP_URL, {
-            method: 'POST',
-            redirect: 'follow',
+            method: 'POST', redirect: 'follow', signal: ctrl.signal,
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action, auth, payload })
           });
+          clearTimeout(timer);
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          return await res.json();
+          const data = await res.json();
+          data._latensiMs = Math.round(performance.now() - mula);
+          return data;
         } catch (err) {
+          clearTimeout(timer);
           ralatAkhir = err;
-          if (i < percubaan) await new Promise(r => setTimeout(r, 700));
+          if (i < percubaan) await new Promise(r => setTimeout(r, 500 * (i + 1)));
         }
       }
       throw ralatAkhir;
+    }
+
+    function bacaCacheTempatan() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (!obj || !obj.data) return null;
+        return { data: obj.data, segar: (Date.now() - (obj.ts || 0)) < CACHE_TTL_MS, ts: obj.ts || 0 };
+      } catch (e) { return null; }
+    }
+    function simpanCacheTempatan(data) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+    }
+    function kemasKiniStatus(data) {
+      if (!data) return;
+      const cacheTxt = data.cacheHit ? 'Cache: HIT (pelayan)' : 'Cache: MISS (baca baharu)';
+      const ms = (data.masaMs != null ? data.masaMs : data._latensiMs) || 0;
+      setStatusSync(data.ok === false ? 'ralat' : 'ok', 'Live • ' + (data.dikemasKini || 'Terkini') + ' • ' + ms + 'ms • ' + cacheTxt);
     }
 
     function paparTarikhSemasa() {
@@ -839,12 +1021,21 @@
     }
 
     function muatDataDashboard(paparNotif = false) {
-      setStatusSync('loading', 'Menyegerak...');
-      panggilAPI('getDashboardData')
+      // v3 — Stale-while-revalidate: papar cache serta-merta, segarkan di latar tanpa sekat skrin.
+      const cache = bacaCacheTempatan();
+      if (cache) { renderDashboard(cache.data); kemasKiniStatus(cache.data); }
+      setStatusSync('loading', cache ? 'Cache dipapar • Menyegerak...' : 'Memuatkan data...');
+      // 1) Endpoint RINGAN dahulu (tanpa kalendar) — paparan pertama paling pantas.
+      panggilAPI('getDashboardRingan')
         .then(data => {
-          try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
-          renderDashboard(data);
-          setStatusSync('ok', 'Live • ' + (data.dikemasKini || 'Terkini'));
+          simpanCacheTempatan(data);
+          renderDashboard(data); kemasKiniStatus(data);
+          // 2) Data penuh (kalendar + pautan + pencapaian) di latar — ganti senyap bila siap.
+          return panggilAPI('getDashboardData');
+        })
+        .then(data => {
+          simpanCacheTempatan(data);
+          renderDashboard(data); kemasKiniStatus(data);
           if (paparNotif) paparToast('Data pangkalan data berjaya disegerakkan.');
         })
         .catch(err => {
@@ -854,7 +1045,7 @@
             document.getElementById('senaraiPengumuman').innerHTML = msg;
             document.getElementById('senaraiKalendar').innerHTML = msg;
           } else {
-            paparToast('Gagal segerak pelayan: ' + err.message, 'ralat');
+            paparToast('Gagal segerak pelayan: ' + err.message + ' — paparan cache masih digunakan.', 'ralat');
           }
         });
     }
@@ -862,12 +1053,96 @@
     window.onload = function () {
       paparTarikhSemasa();
       kemasKiniButangView();
-      try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) renderDashboard(JSON.parse(cached));
-      } catch (e) {}
+      const cache = bacaCacheTempatan();
+      if (cache) renderDashboard(cache.data);
       muatDataDashboard(false);
+      // v3: beritahu pengguna bila luar talian — portal terus guna cache, bukan skrin kosong.
+      window.addEventListener('offline', () => { setStatusSync('ralat', 'Luar Talian — paparan cache'); paparToast('Anda luar talian. Portal memaparkan data cache terakhir.', 'info'); });
+      window.addEventListener('online', () => { paparToast('Sambungan pulih — menyegerak semula...', 'info'); muatDataDashboard(false); });
+      // v3: prefetch folder Drive bila tetikus menghampiri butang unit — klik terasa serta-merta.
+      document.querySelectorAll('[data-nav], [data-side]').forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+          const nama = btn.dataset.nav || btn.dataset.side;
+          if (nama && nama !== 'Utama' && nama !== 'Analitik' && DATA_GLOBAL && DATA_GLOBAL.menuUnit && DATA_GLOBAL.menuUnit[nama]) {
+            const fid = DATA_GLOBAL.menuUnit[nama].folderId;
+            if (fid && !DRIVE_CACHE[fid]) panggilAPI('bacaIsiFolderDrive', { folderId: fid }).then(res => { if (res.ok) DRIVE_CACHE[fid] = res; }).catch(() => {});
+          }
+        });
+      });
     };
+
+    // ==================== v3: PUSAT ANALITIK ====================
+    function bukaAnalitik() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      UNIT_SEMASA = 'Analitik';
+      kemasKiniHighlightMenu('Analitik');
+      document.getElementById('paparanUtama').classList.add('hidden');
+      document.getElementById('paparanDriveUnit').classList.add('hidden');
+      document.getElementById('paparanAnalitik').classList.remove('hidden');
+      muatAnalitik(false);
+    }
+    function muatAnalitik(paksa = false) {
+      if (ANALITIK_DATA && !paksa) { renderAnalitik(ANALITIK_DATA); return; }
+      document.getElementById('senaraiInsight').innerHTML = '<li><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menganalisis data sekolah...</li>';
+      panggilAPI('getAnalitik')
+        .then(a => { ANALITIK_DATA = a; renderAnalitik(a); })
+        .catch(err => { document.getElementById('senaraiInsight').innerHTML = '<li>Ralat analitik: ' + esc(err.message) + '</li>'; });
+      panggilAPI('getStatusSistem').then(st => {
+        document.getElementById('lblStatusSistem').textContent = st.ok ? 'Sihat • ' + (st.versi || 'v3.0') : 'Tidak dapat disemak';
+        document.getElementById('lblStatusDetail').textContent = 'Pelayan: ' + (st.masaMs || 0) + 'ms • Pengumuman: ' + (st.kiraan ? st.kiraan.pengumuman : '—') + ' • Reten: ' + (st.kiraan ? st.kiraan.reten : '—') + ' baris • Pelawat: ' + (st.kiraan ? st.kiraan.pelawat : '—');
+      }).catch(() => {});
+    }
+    function binaCarta(id, jenis, label, data, warna) {
+      const el = document.getElementById(id);
+      if (!el || typeof Chart === 'undefined') return;
+      if (CARTA[id]) CARTA[id].destroy();
+      CARTA[id] = new Chart(el, { type: jenis, data: { labels: label, datasets: [{ label: 'Jumlah', data, backgroundColor: warna, borderColor: warna, borderWidth: 1 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: jenis === 'doughnut' || jenis === 'pie' } }, scales: (jenis === 'doughnut' || jenis === 'pie') ? {} : { y: { beginAtZero: true } } } });
+    }
+    function renderAnalitik(a) {
+      document.getElementById('lblAnalitikMasa').textContent = 'Dikemas kini ' + (a.dikemasKini || '') + (a.cacheHit ? ' • Cache pelayan' : '') + (a.masaMs != null ? ' • ' + a.masaMs + 'ms' : '');
+      document.getElementById('kpiMurid').textContent = (a.jumlahMurid || 0).toLocaleString('ms-MY');
+      document.getElementById('kpiKelas').textContent = a.bilanganKelas || 0;
+      document.getElementById('kpiLelaki').textContent = (a.lelaki || 0).toLocaleString('ms-MY');
+      document.getElementById('kpiPerempuan').textContent = (a.perempuan || 0).toLocaleString('ms-MY');
+      const totJ = (a.lelaki || 0) + (a.perempuan || 0);
+      document.getElementById('kpiLelakiPct').textContent = totJ ? Math.round(a.lelaki / totJ * 100) + '% daripada semua murid' : '—';
+      document.getElementById('kpiPerempuanPct').textContent = totJ ? Math.round(a.perempuan / totJ * 100) + '% daripada semua murid' : '—';
+      document.getElementById('kpiPengumuman').textContent = a.bilanganPengumuman || 0;
+      document.getElementById('kpiPencapaian').textContent = (a.bilanganPencapaian || 0) + ' pencapaian direkod';
+      document.getElementById('kpiAcara').textContent = a.bilanganAcara60 || 0;
+      document.getElementById('senaraiInsight').innerHTML = (a.insights || []).map(t => '<li class="flex gap-2"><i class="fa-solid fa-circle-check text-yellow-300 mt-1 shrink-0"></i><span>' + esc(t) + '</span></li>').join('') || '<li>Tiada rumusan.</li>';
+      const jenisTing = document.getElementById('pilihJenisCartaTingkatan').value || 'bar';
+      binaCarta('cartaTingkatan', jenisTing, (a.byTing || []).map(x => x.ting), (a.byTing || []).map(x => x.jumlah), ['#1045a1', '#2563eb', '#0ea5e9', '#16a34a', '#f59e0b', '#db2777', '#7c3aed']);
+      binaCarta('cartaJantina', 'doughnut', ['Lelaki', 'Perempuan'], [a.lelaki || 0, a.perempuan || 0], ['#2563eb', '#db2777']);
+      const topKelas = (a.byKelas || []).slice(0, 8);
+      binaCarta('cartaKelas', 'bar', topKelas.map(x => x.kelas), topKelas.map(x => x.jumlah), '#0d9488');
+      binaCarta('cartaKategori', 'doughnut', Object.keys(a.katPengumuman || {}), Object.values(a.katPengumuman || {}), ['#dc2626', '#2563eb', '#16a34a', '#7c3aed', '#f59e0b']);
+      document.getElementById('jadualAnalitikTing').innerHTML = (a.byTing || []).map(t => {
+        const pct = a.jumlahMurid ? Math.round(t.jumlah / a.jumlahMurid * 100) : 0;
+        return '<tr><td class="p-2.5 font-bold text-[#0b2c6b]">' + esc(t.ting) + '</td><td class="p-2.5 text-center">' + t.kelas + '</td><td class="p-2.5 text-center">' + t.lelaki + '</td><td class="p-2.5 text-center">' + t.perempuan + '</td><td class="p-2.5 text-center font-extrabold">' + t.jumlah + '</td><td class="p-2.5 text-center">' + pct + '%</td></tr>';
+      }).join('');
+      document.getElementById('senaraiAcaraTerdekat').innerHTML = (a.acaraTerdekat || []).length
+        ? a.acaraTerdekat.map(ev => '<div class="flex items-center gap-3 py-2"><div class="w-11 h-12 rounded-xl bg-[#fde047] text-[#0b2c6b] flex flex-col items-center justify-center shrink-0 border border-yellow-400"><span class="text-base font-extrabold leading-none">' + esc(ev.hari) + '</span><span class="text-[10px] font-bold uppercase">' + esc(ev.bulan) + '</span></div><div class="min-w-0"><div class="text-xs font-extrabold text-[#0b2c6b] truncate">' + esc(ev.tajuk) + '</div><div class="text-[11px] text-slate-500">' + esc(ev.tarikhPenuh) + ' • ' + esc(ev.masa) + '</div></div></div>').join('')
+        : '<div class="p-4 text-center text-xs text-slate-400">Tiada acara terdekat.</div>';
+      // Jika Chart.js belum sempat dimuat (defer), cuba bina semula selepas 800ms.
+      if (typeof Chart === 'undefined') setTimeout(() => { if (ANALITIK_DATA) renderAnalitik(ANALITIK_DATA); }, 800);
+    }
+    function tukarJenisCartaTingkatan() { if (ANALITIK_DATA) renderAnalitik(ANALITIK_DATA); }
+    function eksportCSVAnalitik() {
+      if (!ANALITIK_DATA) { paparToast('Buka Pusat Analitik dahulu.', 'info'); return; }
+      const baris = [['Tingkatan', 'Kelas', 'Lelaki', 'Perempuan', 'Jumlah']];
+      (ANALITIK_DATA.byTing || []).forEach(t => baris.push([t.ting, t.kelas, t.lelaki, t.perempuan, t.jumlah]));
+      baris.push([]); baris.push(['Kelas', 'Tingkatan', 'Jumlah']);
+      (ANALITIK_DATA.byKelas || []).forEach(k => baris.push([k.kelas, k.ting, k.jumlah]));
+      const csv = '\uFEFF' + baris.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'Analitik-SMK-Sungai-Bayor-' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click(); URL.revokeObjectURL(a.href);
+      paparToast('Fail CSV analitik berjaya dimuat turun.');
+    }
+    function cetakLaporanAnalitik() { window.print(); }
 
     function renderDashboard(data) {
       DATA_GLOBAL = data;
@@ -1058,6 +1333,8 @@
     }
 
     function bukaUnit(nama) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('paparanAnalitik').classList.add('hidden');
       UNIT_SEMASA = nama;
       kemasKiniHighlightMenu(nama);
       document.getElementById('inputCarian').value = '';
@@ -1106,7 +1383,7 @@
           <div>Membuka folder Google Drive...</div>
         </div>`;
 
-      panggilAPI('bacaIsiFolderDrive', { folderId }).then(res => {
+      panggilAPI('bacaIsiFolderDrive', { folderId, paksaSegar }).then(res => {
         if (!res.ok) {
           area.innerHTML = `<div class="p-6 text-center text-red-600 font-bold text-sm">${esc(res.mesej)}</div>`;
           return;
@@ -1865,7 +2142,7 @@
           renderKalendar(res.aktiviti);
           document.getElementById('admCalId').value = res.calendarId;
           document.getElementById('badgeKalendarSemasa').textContent = 'Kalendar Aktif: ' + (res.aktiviti.namaKalendar || res.calendarId);
-          try { localStorage.setItem(CACHE_KEY, JSON.stringify(DATA_GLOBAL)); } catch (e) {}
+          simpanCacheTempatan(DATA_GLOBAL);
         }
         paparToast(res.mesej, res.ok ? 'ok' : 'ralat');
       });
@@ -2013,5 +2290,23 @@
     function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
   </script>
+
+  <!-- NAVIGASI BAWAH TETAP (v3.1 — telefon sahaja, disorok di desktop) -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0b2c6b] text-white border-t-2 border-yellow-400 shadow-2xl" style="padding-bottom: env(safe-area-inset-bottom);">
+    <div class="grid grid-cols-4 text-center">
+      <button onclick="bukaUnit('Utama')" class="flex flex-col items-center gap-0.5 py-2.5 min-h-[56px] active:bg-white/10" aria-label="Utama">
+        <i class="fa-solid fa-house text-lg"></i><span class="text-[10px] font-bold">Utama</span>
+      </button>
+      <button onclick="bukaAnalitik()" class="flex flex-col items-center gap-0.5 py-2.5 min-h-[56px] active:bg-white/10" aria-label="Analitik">
+        <i class="fa-solid fa-chart-line text-lg"></i><span class="text-[10px] font-bold">Analitik</span>
+      </button>
+      <button onclick="bukaModal('modalPelawat')" class="flex flex-col items-center gap-0.5 py-2.5 min-h-[56px] active:bg-white/10" aria-label="Daftar Pelawat">
+        <i class="fa-solid fa-users text-lg"></i><span class="text-[10px] font-bold">Pelawat</span>
+      </button>
+      <button onclick="muatDataDashboard(true)" class="flex flex-col items-center gap-0.5 py-2.5 min-h-[56px] active:bg-white/10" aria-label="Segar Semula">
+        <i class="fa-solid fa-rotate text-lg"></i><span class="text-[10px] font-bold">Segar</span>
+      </button>
+    </div>
+  </nav>
 </body>
 </html>

@@ -6,9 +6,41 @@ const DRIVE_FOLDER_ID = '1rlBY-1oMe8jJIYmk1GBDaAHFkFoWUXZp';
 const ADMIN_USER_DEFAULT = 'admin';
 const ADMIN_PASS_DEFAULT = '202020';
 const SENARAI_UNIT = ['Pentadbiran', 'Kurikulum', 'HEM', 'Kokurikulum', 'PPKI'];
+// --- v3 PANTAS: cache pelayan (ScriptCache) supaya panggilan berulang tidak baca Sheet/Drive semula ---
+const VERSI_PORTAL = 'v3.0';
+const TTL_DASHBOARD = 300;   // 5 minit
+const TTL_KALENDAR = 600;    // 10 minit
+const TTL_DRIVE = 120;       // 2 minit
+const TTL_ANALITIK = 300;    // 5 minit
 
 function getSS() {
   return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+// ---------- v3: CACHE & BACAAN PANTAS ----------
+function cacheBaca(kunci) {
+  try { const v = CacheService.getScriptCache().get(kunci); return v ? JSON.parse(v) : null; }
+  catch (e) { return null; }
+}
+function cacheSimpan(kunci, nilai, ttl) {
+  try { CacheService.getScriptCache().put(kunci, JSON.stringify(nilai), ttl || TTL_DASHBOARD); } catch (e) {}
+}
+function cacheBuang(kunci) {
+  try { CacheService.getScriptCache().remove(kunci); } catch (e) {}
+}
+function batalCacheDashboard() {
+  cacheBuang('dash_v3'); cacheBuang('ringan_v3'); cacheBuang('analitik_v3'); cacheBuang('kalendar_v3');
+}
+// Baca SATU sheet dengan SATU panggilan sahaja (getDataRange), bukan getRange berulang kali.
+function bacaSheet(nama) {
+  const sh = getSS().getSheetByName(nama);
+  if (!sh || sh.getLastRow() < 1) return [];
+  return sh.getDataRange().getDisplayValues();
+}
+function bacaSheetNilai(nama) {
+  const sh = getSS().getSheetByName(nama);
+  if (!sh || sh.getLastRow() < 1) return [];
+  return sh.getDataRange().getValues();
 }
 
 function dapatkanFolderInduk() {
@@ -55,8 +87,12 @@ function doPost(e) {
 function handleApiCall(action, auth, payload) {
   const p = payload || {};
   switch (action) {
-    // Dashboard & Kalendar
+    // Dashboard & Kalendar (v3 pantas)
     case 'getDashboardData': return getDashboardData();
+    case 'getDashboardRingan': return getDashboardRingan();
+    case 'getAnalitik': return getAnalitikData();
+    case 'getStatusSistem': return getStatusSistem();
+    case 'getKalendarRingkas': return getKalendarAktivitiCached(p.calId || 'primary', 60);
     case 'loginMasterAdmin': return loginMasterAdmin(p.user, p.pass);
     case 'ujiSambunganKalendar': return ujiSambunganKalendar(auth, p.calId);
     case 'simpanKalendarIdAdmin': return simpanKalendarIdAdmin(auth, p.calId);
@@ -65,7 +101,7 @@ function handleApiCall(action, auth, payload) {
     case 'janaSubfolderUnitAdmin': return janaSubfolderUnitAdmin(auth);
 
     // Pengurusan Fail Google Drive Canggih (Terbuka di semua folder unit)
-    case 'bacaIsiFolderDrive': return bacaIsiFolderDrive(p.folderId);
+    case 'bacaIsiFolderDrive': return bacaIsiFolderDrive(p.folderId, !!p.paksaSegar);
     case 'ciptaSubfolderDrive': return ciptaSubfolderDrive(p.parentId, p.namaBaru);
     case 'ciptaSubfolderDriveAdmin': return ciptaSubfolderDrive(p.parentId, p.namaBaru);
     case 'mulaResumableUpload': return mulaResumableUpload(p.parentId, p.namaFail, p.mime, p.saiz, p.origin);
@@ -93,6 +129,7 @@ function handleApiCall(action, auth, payload) {
 // JALANKAN SEKALI (Run > setupDatabase) UNTUK BINA TAB & 5 SUBFOLDER DRIVE
 // =========================================================================
 function setupDatabase() {
+  cacheBuang('db_ok_v3'); batalCacheDashboard();
   const ss = getSS();
 
   let sTetapan = ss.getSheetByName('Tetapan') || ss.insertSheet('Tetapan');
@@ -244,17 +281,28 @@ function pastikanSubfolderUnit(paksaReset) {
 }
 
 function pastikanPangkalanDataWujud() {
-  if (!getSS().getSheetByName('Tetapan')) {
+  // v3: semak sekali sahaja sejam melalui cache — JANGAN imbas folder Drive setiap kali dashboard dimuat.
+  if (cacheBaca('db_ok_v3')) return;
+  const ss = getSS();
+  if (!ss.getSheetByName('Tetapan')) {
     setupDatabase();
   } else {
-    pastikanSubfolderUnit(false);
+    const sMenu = ss.getSheetByName('Menu_Unit');
+    if (!sMenu || sMenu.getLastRow() <= 1) pastikanSubfolderUnit(false);
   }
+  cacheSimpan('db_ok_v3', { ok: true }, 3600);
 }
 
 // =========================================================================
 // PENGURUSAN FAIL GOOGLE DRIVE CANGGIH (BACA, CIPTA, UPLOAD, RENAME, PINDAH, PADAM)
 // =========================================================================
-function bacaIsiFolderDrive(folderInput) {
+function bacaIsiFolderDrive(folderInput, paksaSegar) {
+  const fidAwal = ekstrakFolderId(folderInput) || DRIVE_FOLDER_ID;
+  const kunciCache = 'drive_' + fidAwal;
+  if (!paksaSegar) {
+    const cached = cacheBaca(kunciCache);
+    if (cached) { cached.cacheHit = true; return cached; }
+  }
   try {
     const fid = ekstrakFolderId(folderInput) || DRIVE_FOLDER_ID;
     const folder = DriveApp.getFolderById(fid);
@@ -302,16 +350,21 @@ function bacaIsiFolderDrive(folderInput) {
     }
     files.sort((a, b) => a.nama.localeCompare(b.nama));
 
-    return {
-      ok: true,
-      folder: {
-        id: folder.getId(),
-        nama: folder.getName(),
-        url: folder.getUrl()
-      },
+    const pecahan = {};
+    let jumlahSaizBytes = 0;
+    files.forEach(f => { pecahan[f.kategori] = (pecahan[f.kategori] || 0) + 1; jumlahSaizBytes += (f.sizeBytes || 0); });
+    const hasil = {
+      ok: true, cacheHit: false,
+      folder: { id: folder.getId(), nama: folder.getName(), url: folder.getUrl() },
       folders: folders,
-      files: files
+      files: files.slice(0, 300),
+      jumlahFailPenuh: files.length,
+      pecahan: pecahan,
+      jumlahSaizBytes: jumlahSaizBytes,
+      jumlahSaiz: formatSaizFail(jumlahSaizBytes)
     };
+    cacheSimpan(kunciCache, hasil, TTL_DRIVE);
+    return hasil;
   } catch (err) {
     return { ok: false, mesej: 'Gagal membuka folder Google Drive: ' + err.message };
   }
@@ -509,17 +562,15 @@ function formatSaizFail(bytes) {
 // =========================================================================
 function semakKredensial(auth) {
   if (!auth || !auth.user || !auth.pass) return false;
-  const sTetapan = getSS().getSheetByName('Tetapan');
-  let expected = ADMIN_USER_DEFAULT + ':' + ADMIN_PASS_DEFAULT;
-
-  if (sTetapan && sTetapan.getLastRow() > 1) {
-    const vals = sTetapan.getRange(2, 1, sTetapan.getLastRow() - 1, 2).getValues();
-    for (let i = 0; i < vals.length; i++) {
-      if (vals[i][0] === 'ADMIN_CRED' && vals[i][1]) {
-        expected = String(vals[i][1]).trim();
-        break;
-      }
+  // v3: baca ADMIN_CRED dari cache dahulu — elak baca Sheet penuh setiap semakan.
+  let expected = cacheBaca('admin_cred_v3');
+  if (!expected) {
+    expected = ADMIN_USER_DEFAULT + ':' + ADMIN_PASS_DEFAULT;
+    const rows = bacaSheet('Tetapan');
+    for (let i = 1; i < rows.length; i++) {
+      if (rows[i][0] === 'ADMIN_CRED' && rows[i][1]) { expected = String(rows[i][1]).trim(); break; }
     }
+    cacheSimpan('admin_cred_v3', expected, 600);
   }
   return (String(auth.user).trim() + ':' + String(auth.pass).trim()) === expected;
 }
@@ -536,85 +587,150 @@ function loginMasterAdmin(username, password) {
 // MUAT DATA DASHBOARD (GOOGLE SHEETS + DRIVE UNIT + GOOGLE CALENDAR)
 // =========================================================================
 function getDashboardData() {
+  const cached = cacheBaca('dash_v3');
+  if (cached) { cached.cacheHit = true; cached.masaMs = 0; return cached; }
+  const mula = new Date().getTime();
   pastikanPangkalanDataWujud();
-  const ss = getSS();
 
   const tetapan = {};
-  const sTetapan = ss.getSheetByName('Tetapan');
-  if (sTetapan && sTetapan.getLastRow() > 1) {
-    sTetapan.getRange(2, 1, sTetapan.getLastRow() - 1, 2).getDisplayValues().forEach(r => {
-      if (r[0] && r[0] !== 'ADMIN_CRED') tetapan[r[0]] = r[1];
-    });
-  }
+  bacaSheet('Tetapan').slice(1).forEach(r => { if (r[0] && r[0] !== 'ADMIN_CRED') tetapan[r[0]] = r[1]; });
 
   const pengumuman = [];
-  const sPengumuman = ss.getSheetByName('Pengumuman');
-  if (sPengumuman && sPengumuman.getLastRow() > 1) {
-    sPengumuman.getRange(2, 1, sPengumuman.getLastRow() - 1, 5).getDisplayValues().forEach((r, idx) => {
-      if (r[0]) pengumuman.push({ row: idx + 2, tajuk: r[0], tarikh: r[1], kategori: r[2], baru: r[3].toUpperCase() === 'YA', pautan: r[4] || '#' });
-    });
-  }
+  bacaSheet('Pengumuman').slice(1).forEach((r, idx) => {
+    if (r[0]) pengumuman.push({ row: idx + 2, tajuk: r[0], tarikh: r[1], kategori: r[2], baru: String(r[3]).toUpperCase() === 'YA', pautan: r[4] || '#' });
+  });
 
   const pautanPantas = [];
-  const sPautan = ss.getSheetByName('Pautan_Pantas');
-  if (sPautan && sPautan.getLastRow() > 1) {
-    sPautan.getRange(2, 1, sPautan.getLastRow() - 1, 4).getDisplayValues().forEach((r, idx) => {
-      if (r[0]) pautanPantas.push({ row: idx + 2, tajuk: r[0], ikon: r[1] || 'fa-link', warna: r[2] || 'blue', pautan: r[3] || '#' });
-    });
-  }
+  bacaSheet('Pautan_Pantas').slice(1).forEach((r, idx) => {
+    if (r[0]) pautanPantas.push({ row: idx + 2, tajuk: r[0], ikon: r[1] || 'fa-link', warna: r[2] || 'blue', pautan: r[3] || '#' });
+  });
 
   const reten = [];
   let jumlahKeseluruhan = 0;
-  const sReten = ss.getSheetByName('Reten_Sekolah');
-  if (sReten && sReten.getLastRow() > 1) {
-    sReten.getRange(2, 1, sReten.getLastRow() - 1, 8).getValues().forEach((r, idx) => {
-      if (r[0] || r[1]) {
-        const jum = Number(r[7]) || 0;
-        jumlahKeseluruhan += jum;
-        reten.push({ row: idx + 2, ting: r[0], kelas: r[1], lm: r[2], pm: r[3], ll: r[4], pl: r[5], p: r[6], jumlah: jum });
-      }
-    });
-  }
+  bacaSheetNilai('Reten_Sekolah').slice(1).forEach((r, idx) => {
+    if (r[0] || r[1]) {
+      const jum = Number(r[7]) || 0;
+      jumlahKeseluruhan += jum;
+      reten.push({ row: idx + 2, ting: r[0], kelas: r[1], lm: r[2], pm: r[3], ll: r[4], pl: r[5], p: r[6], jumlah: jum });
+    }
+  });
 
   const pencapaian = [];
-  const sPencapaian = ss.getSheetByName('Pencapaian');
-  if (sPencapaian && sPencapaian.getLastRow() > 1) {
-    sPencapaian.getRange(2, 1, sPencapaian.getLastRow() - 1, 1).getDisplayValues().forEach((r, idx) => {
-      if (r[0]) pencapaian.push({ row: idx + 2, tajuk: r[0] });
-    });
-  }
+  bacaSheet('Pencapaian').slice(1).forEach((r, idx) => { if (r[0]) pencapaian.push({ row: idx + 2, tajuk: r[0] }); });
 
   const menuUnit = {};
-  const sMenu = ss.getSheetByName('Menu_Unit');
-  if (sMenu && sMenu.getLastRow() > 1) {
-    const cols = Math.max(4, sMenu.getLastColumn());
-    sMenu.getRange(2, 1, sMenu.getLastRow() - 1, cols).getDisplayValues().forEach(r => {
-      if (r[0]) {
-        const fid = ekstrakFolderId(r[3]) || ekstrakFolderId(r[1]);
-        menuUnit[r[0]] = {
-          pautan: r[1] || (fid ? 'https://drive.google.com/drive/folders/' + fid : '#'),
-          penerangan: r[2] || '',
-          folderId: fid
-        };
-      }
-    });
-  }
+  bacaSheet('Menu_Unit').slice(1).forEach(r => {
+    if (r[0]) {
+      const fid = ekstrakFolderId(r[3]) || ekstrakFolderId(r[1]);
+      menuUnit[r[0]] = { pautan: r[1] || (fid ? 'https://drive.google.com/drive/folders/' + fid : '#'), penerangan: r[2] || '', folderId: fid };
+    }
+  });
 
   const calId = tetapan['CALENDAR_ID'] || 'primary';
-  const aktiviti = getKalendarAktiviti(calId);
+  const aktiviti = getKalendarAktivitiCached(calId, 60);
 
-  return {
-    ok: true,
+  const hasil = {
+    ok: true, versi: VERSI_PORTAL, cacheHit: false,
+    masaMs: new Date().getTime() - mula,
     dikemasKini: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'HH:mm:ss'),
-    tetapan,
-    pengumuman,
-    pautanPantas,
-    reten,
-    jumlahMurid: jumlahKeseluruhan,
-    pencapaian,
-    menuUnit,
-    aktiviti
+    tetapan, pengumuman, pautanPantas, reten, jumlahMurid: jumlahKeseluruhan,
+    pencapaian, menuUnit, aktiviti
   };
+  cacheSimpan('dash_v3', hasil, TTL_DASHBOARD);
+  return hasil;
+}
+
+// v3: Endpoint RINGAN — untuk paparan pertama (<1 saat): tanpa kalendar & tanpa imbas Drive.
+function getDashboardRingan() {
+  const cached = cacheBaca('ringan_v3');
+  if (cached) { cached.cacheHit = true; return cached; }
+  const mula = new Date().getTime();
+  pastikanPangkalanDataWujud();
+  const tetapan = {};
+  bacaSheet('Tetapan').slice(1).forEach(r => { if (r[0] && r[0] !== 'ADMIN_CRED') tetapan[r[0]] = r[1]; });
+  const pengumuman = [];
+  bacaSheet('Pengumuman').slice(1).forEach((r, idx) => {
+    if (r[0]) pengumuman.push({ row: idx + 2, tajuk: r[0], tarikh: r[1], kategori: r[2], baru: String(r[3]).toUpperCase() === 'YA', pautan: r[4] || '#' });
+  });
+  const reten = [];
+  let jumlahKeseluruhan = 0;
+  bacaSheetNilai('Reten_Sekolah').slice(1).forEach((r, idx) => {
+    if (r[0] || r[1]) { const jum = Number(r[7]) || 0; jumlahKeseluruhan += jum; reten.push({ row: idx + 2, ting: r[0], kelas: r[1], lm: r[2], pm: r[3], ll: r[4], pl: r[5], p: r[6], jumlah: jum }); }
+  });
+  const menuUnit = {};
+  bacaSheet('Menu_Unit').slice(1).forEach(r => {
+    if (r[0]) { const fid = ekstrakFolderId(r[3]) || ekstrakFolderId(r[1]); menuUnit[r[0]] = { pautan: r[1] || '#', penerangan: r[2] || '', folderId: fid }; }
+  });
+  const hasil = { ok: true, versi: VERSI_PORTAL, cacheHit: false, masaMs: new Date().getTime() - mula,
+    dikemasKini: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'HH:mm:ss'),
+    tetapan, pengumuman, reten, jumlahMurid: jumlahKeseluruhan, menuUnit,
+    pautanPantas: [], pencapaian: [], aktiviti: { senarai: [] } };
+  cacheSimpan('ringan_v3', hasil, TTL_DASHBOARD);
+  return hasil;
+}
+
+// v3: ANALITIK — semua kiraan dibuat di pelayan, telefon hanya lukis carta.
+function getAnalitikData() {
+  const cached = cacheBaca('analitik_v3');
+  if (cached) { cached.cacheHit = true; return cached; }
+  const mula = new Date().getTime();
+  const dash = getDashboardData();
+  const reten = dash.reten || [];
+  const byTing = {};
+  const byKelas = [];
+  let lelaki = 0, perempuan = 0, lainP = 0;
+  reten.forEach(r => {
+    const t = String(r.ting || '—');
+    byTing[t] = byTing[t] || { ting: t, jumlah: 0, kelas: 0, lelaki: 0, perempuan: 0 };
+    byTing[t].jumlah += (r.jumlah || 0); byTing[t].kelas += 1;
+    byTing[t].lelaki += (Number(r.lm) || 0) + (Number(r.ll) || 0);
+    byTing[t].perempuan += (Number(r.pm) || 0) + (Number(r.pl) || 0);
+    lelaki += (Number(r.lm) || 0) + (Number(r.ll) || 0);
+    perempuan += (Number(r.pm) || 0) + (Number(r.pl) || 0);
+    lainP += (Number(r.p) || 0);
+    byKelas.push({ kelas: r.kelas, ting: r.ting, jumlah: r.jumlah || 0, lelaki: (Number(r.lm) || 0) + (Number(r.ll) || 0), perempuan: (Number(r.pm) || 0) + (Number(r.pl) || 0) });
+  });
+  byKelas.sort((a, b) => b.jumlah - a.jumlah);
+  const katPengumuman = {};
+  (dash.pengumuman || []).forEach(p => { katPengumuman[p.kategori || 'info'] = (katPengumuman[p.kategori || 'info'] || 0) + 1; });
+  const acara = (dash.aktiviti && dash.aktiviti.senarai) || [];
+  const jumlah = dash.jumlahMurid || 0;
+  const tingTertinggi = Object.values(byTing).sort((a, b) => b.jumlah - a.jumlah)[0] || null;
+  const kelasTertinggi = byKelas[0] || null;
+  const nisbahL = jumlah ? Math.round(lelaki / Math.max(1, lelaki + perempuan) * 100) : 0;
+  const insights = [];
+  if (tingTertinggi) insights.push('Tingkatan ' + tingTertinggi.ting + ' paling ramai — ' + tingTertinggi.jumlah + ' murid (' + (jumlah ? Math.round(tingTertinggi.jumlah / jumlah * 100) : 0) + '% daripada semua murid) merentas ' + tingTertinggi.kelas + ' kelas.');
+  if (kelasTertinggi) insights.push('Kelas paling ramai ialah ' + kelasTertinggi.kelas + ' dengan ' + kelasTertinggi.jumlah + ' murid.');
+  insights.push('Nisbah jantina: ' + lelaki + ' lelaki (' + nisbahL + '%) dan ' + perempuan + ' perempuan (' + (100 - nisbahL) + '%).');
+  const penting = (dash.pengumuman || []).filter(p => p.kategori === 'penting').length;
+  if (penting) insights.push('Ada ' + penting + ' pengumuman kategori Penting yang masih aktif — semak sebelum mesyuarat.');
+  if (acara.length) insights.push('Ada ' + acara.length + ' acara dalam 60 hari akan datang. Acara terdekat: ' + acara[0].tajuk + ' pada ' + acara[0].tarikhPenuh + '.');
+  else insights.push('Tiada acara dalam 60 hari akan datang dalam Google Calendar — tambah acara baharu supaya takwim sentiasa hidup.');
+  if (byKelas.length > 1) {
+    const kecil = byKelas[byKelas.length - 1];
+    insights.push('Kelas paling kecil ialah ' + kecil.kelas + ' (' + kecil.jumlah + ' murid) — jurang dengan kelas terbesar ialah ' + ((kelasTertinggi ? kelasTertinggi.jumlah : 0) - kecil.jumlah) + ' murid.');
+  }
+  const hasil = { ok: true, versi: VERSI_PORTAL, cacheHit: false, masaMs: new Date().getTime() - mula,
+    dikemasKini: dash.dikemasKini, jumlahMurid: jumlah, bilanganKelas: reten.length,
+    lelaki, perempuan, lainP, byTing: Object.values(byTing), byKelas: byKelas,
+    katPengumuman, bilanganPengumuman: (dash.pengumuman || []).length,
+    bilanganPencapaian: (dash.pencapaian || []).length,
+    bilanganAcara60: acara.length, acaraTerdekat: acara.slice(0, 5),
+    insights };
+  cacheSimpan('analitik_v3', hasil, TTL_ANALITIK);
+  return hasil;
+}
+
+// v3: STATUS SISTEM — untuk bar status "Live" di portal (latensi, cache, kesihatan).
+function getStatusSistem() {
+  const mula = new Date().getTime();
+  const ss = getSS();
+  const kira = n => { const sh = ss.getSheetByName(n); return sh ? Math.max(0, sh.getLastRow() - 1) : 0; };
+  return { ok: true, versi: VERSI_PORTAL,
+    masaServer: Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm:ss'),
+    masaMs: new Date().getTime() - mula,
+    cacheDashboard: !!cacheBaca('dash_v3'), cacheAnalitik: !!cacheBaca('analitik_v3'),
+    kiraan: { pengumuman: kira('Pengumuman'), reten: kira('Reten_Sekolah'), pautan: kira('Pautan_Pantas'), pencapaian: kira('Pencapaian'), pelawat: kira('Daftar_Pelawat') } };
 }
 
 // =========================================================================
@@ -630,7 +746,16 @@ function ekstrakCalendarId(input) {
   return s.trim() || 'primary';
 }
 
-function getKalendarAktiviti(calendarId) {
+function getKalendarAktivitiCached(calendarId, hari) {
+  const kunci = 'kalendar_' + String(calendarId || 'primary') + '_' + (hari || 60);
+  const cached = cacheBaca(kunci);
+  if (cached) { cached.cacheHit = true; return cached; }
+  const hasil = getKalendarAktiviti(calendarId, hari);
+  cacheSimpan(kunci, hasil, TTL_KALENDAR);
+  return hasil;
+}
+
+function getKalendarAktiviti(calendarId, hari) {
   const bulanBM = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
   try {
     const idBersih = ekstrakCalendarId(calendarId);
@@ -650,7 +775,7 @@ function getKalendarAktiviti(calendarId) {
     const mula = new Date();
     mula.setHours(0, 0, 0, 0);
     const tamat = new Date();
-    tamat.setDate(mula.getDate() + 120);
+    tamat.setDate(mula.getDate() + (hari || 60));
 
     const events = cal.getEvents(mula, tamat);
     const senarai = events.map(ev => {
@@ -687,6 +812,7 @@ function ujiSambunganKalendar(auth, calId) {
 
 function simpanKalendarIdAdmin(auth, calId) {
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin ditolak.' };
+  batalCacheDashboard();
   const idBersih = ekstrakCalendarId(calId);
   simpanTetapanAdmin(auth, { CALENDAR_ID: idBersih });
   const aktiviti = getKalendarAktiviti(idBersih);
@@ -717,6 +843,7 @@ function formatMasaBM(dateObj) {
 // =========================================================================
 function simpanTetapanAdmin(auth, objTetapan) {
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses Master Admin tidak sah.' };
+  batalCacheDashboard(); cacheBuang('admin_cred_v3');
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -771,6 +898,7 @@ function janaSubfolderUnitAdmin(auth) {
 }
 
 function tambahPengumumanAdmin(auth, item) {
+  batalCacheDashboard();
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
   const sheet = getSS().getSheetByName('Pengumuman');
   sheet.insertRowBefore(2);
@@ -779,6 +907,7 @@ function tambahPengumumanAdmin(auth, item) {
 }
 
 function tambahPautanAdmin(auth, item) {
+  batalCacheDashboard();
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
   const sheet = getSS().getSheetByName('Pautan_Pantas');
   sheet.appendRow([item.tajuk, item.ikon || 'fa-link', item.warna || 'blue', item.pautan || '#']);
@@ -786,6 +915,7 @@ function tambahPautanAdmin(auth, item) {
 }
 
 function tambahRetenAdmin(auth, item) {
+  batalCacheDashboard();
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
   const sheet = getSS().getSheetByName('Reten_Sekolah');
   sheet.appendRow([
@@ -798,12 +928,14 @@ function tambahRetenAdmin(auth, item) {
 }
 
 function tambahPencapaianAdmin(auth, tajuk) {
+  batalCacheDashboard();
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
   getSS().getSheetByName('Pencapaian').appendRow([tajuk]);
   return { ok: true, mesej: 'Rekod pencapaian berjaya ditambah.' };
 }
 
 function simpanMenuUnitAdmin(auth, unitList) {
+  batalCacheDashboard();
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
   const sheet = getSS().getSheetByName('Menu_Unit');
   sheet.clear();
@@ -818,6 +950,7 @@ function simpanMenuUnitAdmin(auth, unitList) {
 }
 
 function padamBarisAdmin(auth, namaTab, noBaris) {
+  batalCacheDashboard();
   if (!semakKredensial(auth)) return { ok: false, mesej: 'Akses ditolak.' };
   const tabSah = ['Pengumuman', 'Pautan_Pantas', 'Reten_Sekolah', 'Pencapaian'];
   if (tabSah.indexOf(namaTab) === -1 || Number(noBaris) < 2) return { ok: false, mesej: 'Operasi tidak sah.' };
